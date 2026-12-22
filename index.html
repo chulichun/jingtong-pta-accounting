@@ -429,6 +429,31 @@
   </style>
 </head>
 <body>
+<div id="pw-gate" style="position:fixed;inset:0;background:#0f766e;display:flex;align-items:center;justify-content:center;z-index:9999;font-family:system-ui,'Microsoft JhengHei',sans-serif">
+  <form id="pw-form" style="background:#fff;border-radius:16px;padding:32px 28px;width:min(340px,90vw);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+    <div style="font-size:19px;font-weight:700;color:#0f172a;margin-bottom:6px">菁桐國小家長會</div>
+    <div style="font-size:13px;color:#64748b;margin-bottom:20px">116年度帳務管理系統</div>
+    <input id="pw-input" type="password" placeholder="請輸入密碼" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;text-align:center;margin-bottom:12px">
+    <button type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:16px;font-weight:600;cursor:pointer">進入系統</button>
+    <div id="pw-error" style="color:#be123c;font-size:13px;margin-top:10px;min-height:18px"></div>
+  </form>
+</div>
+<script>
+(function(){
+  var HASH='122c11d31f8dd24f8fd52fff613897e37079f0fd9a06217a53c40da5dd9e8ea8';
+  function unlock(){var g=document.getElementById('pw-gate');if(g)g.remove();}
+  if(sessionStorage.getItem('pta116_unlocked')==='1'){unlock();return;}
+  document.getElementById('pw-form').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var v=document.getElementById('pw-input').value;
+    var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
+    var hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(hex===HASH){sessionStorage.setItem('pta116_unlocked','1');unlock();}
+    else{document.getElementById('pw-error').textContent='密碼錯誤，請再試一次';}
+  });
+})();
+</script>
+
 
   <!-- Top Header -->
   <header class="no-print">
