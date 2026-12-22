@@ -324,6 +324,9 @@
     .status-void { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
 
     /* Charts Grid */
+
+    .charts-summary { display:none; cursor:pointer; font-weight:600; font-size:14px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:12px; }
+    @media (max-width: 1023px) { .charts-summary { display:block; } }
     .charts-grid {
       display: grid;
       grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -476,23 +479,19 @@
       <nav id="main-nav" class="mobile-hidden" aria-label="主要功能">
         <button type="button" data-tab="tab-summary" class="nav-btn active">
           <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          <span>01 財務總表</span>
+          <span>01 總表</span>
         </button>
         <button type="button" data-tab="tab-ledger" class="nav-btn">
           <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>02 快速記帳總帳</span>
+          <span>02 記帳</span>
         </button>
         <button type="button" data-tab="tab-vouchers" class="nav-btn">
           <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
-          <span>04 出納請款彙整</span>
-        </button>
-        <button type="button" data-tab="tab-pettycash" class="nav-btn">
-          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
-          <span>05 零用金請款單</span>
+          <span>03 請款</span>
         </button>
         <button type="button" data-tab="tab-rules" class="nav-btn">
           <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>03 歸類與備份</span>
+          <span>04 備份與說明</span>
         </button>
       </nav>
     </div>
@@ -560,6 +559,16 @@
           </div>
         </div>
 
+
+        <!-- 本月收支 -->
+        <div class="card card-pad no-print" style="display:flex; flex-wrap:wrap; gap:12px 28px; align-items:center;">
+          <div class="fw-bold" id="kpi-month-label">本月收支</div>
+          <div>收入 <strong id="kpi-month-income" class="text-emerald tabular-nums">$0</strong></div>
+          <div>支出 <strong id="kpi-month-expense" class="text-rose tabular-nums">$0</strong></div>
+          <div>淨額 <strong id="kpi-month-net" class="tabular-nums">$0</strong></div>
+          <div class="text-muted" id="kpi-month-count" style="font-size:12.5px;"></div>
+        </div>
+
         <!-- Summary Table -->
         <div class="card">
           <div class="card-header">
@@ -591,7 +600,9 @@
         </div>
 
         <!-- Built-in Offline SVG Charts -->
-        <div class="charts-grid no-print">
+        <details class="charts-details no-print" open>
+          <summary class="charts-summary">基金圖表（點按收合／展開）</summary>
+        <div class="charts-grid">
           <div class="card card-pad">
             <h3 style="margin:0 0 12px; font-size:14.5px;">各基金前期餘額、收支與本期餘額比較</h3>
             <div id="chart-fund-bar" class="chart-box"></div>
@@ -608,6 +619,7 @@
             <div id="svg-donut-legend" class="chart-legend"></div>
           </div>
         </div>
+        </details>
       </div>
     </section>
 
@@ -772,9 +784,92 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: 04 出納請款彙整 ==================== -->
+    <!-- ==================== TAB 3: 03 請款（填單 + 彙整） ==================== -->
     <section id="tab-vouchers" class="tab-panel">
       <div class="stack">
+        <div class="section-head">
+          <div>
+            <h2>03 請款</h2>
+            <p>上半填零用金請款單並列印簽核，存入後在下半彙整清單一鍵轉入總帳。</p>
+          </div>
+        </div>
+        <div class="card card-pad no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div class="btn-group">
+            <label for="pc-load-batch" style="font-size:12.5px; font-weight:600; color:var(--text-sub);">載入已存請款單：</label>
+            <select id="pc-load-batch" style="width:auto; min-width:180px;">
+              <option value="">-- 建立空白新請款單 --</option>
+            </select>
+            <button id="btn-pc-add-row" type="button" class="btn btn-soft">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>新增一列</span>
+            </button>
+            <button id="btn-pc-clear" type="button" class="btn btn-outline">清空重填</button>
+          </div>
+          <div class="btn-group">
+            <button id="btn-pc-save-vouchers" type="button" class="btn btn-primary">存入下方請款彙整</button>
+            <button id="btn-pc-print" type="button" class="btn btn-outline">列印簽核單</button>
+          </div>
+        </div>
+
+        <div class="card paper-sheet">
+          <div class="paper-title">
+            <h2>新北市平溪區菁桐國民小學</h2>
+            <h3>116年度 家長會零用金請款清單</h3>
+          </div>
+          <div class="paper-meta">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="fw-semi">請款日期：中華民國</span>
+              <input id="pc-roc-year" type="number" class="inline-num tabular-nums" value="116" />
+              <span>年</span>
+              <input id="pc-roc-month" type="number" min="1" max="12" class="inline-num-sm tabular-nums" value="1" />
+              <span>月</span>
+              <input id="pc-roc-day" type="number" min="1" max="31" class="inline-num-sm tabular-nums" value="1" />
+              <span>日</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <label for="pc-voucher-no" class="fw-semi">請款單號：</label>
+              <input id="pc-voucher-no" type="text" class="inline-vno tabular-nums" value="NO.1160101" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>科　　目</th>
+                  <th class="no-print" style="width:125px;">建議基金別</th>
+                  <th class="text-right" style="width:125px;">應收金額</th>
+                  <th class="text-right" style="width:125px;">應付金額</th>
+                  <th class="text-right bg-auto" style="width:125px;">差額 [Auto]</th>
+                  <th class="no-print" style="width:40px;"></th>
+                </tr>
+              </thead>
+              <tbody id="pc-table-body"></tbody>
+              <tfoot class="tabular-nums">
+                <tr>
+                  <td class="text-center">合　計</td>
+                  <td class="no-print"></td>
+                  <td id="pc-total-rec" class="text-right text-emerald">$0</td>
+                  <td id="pc-total-pay" class="text-right text-rose">$0</td>
+                  <td id="pc-total-diff" class="text-right">$0</td>
+                  <td class="no-print"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="signoff-2">
+            <div>出　納：____________________</div>
+            <div>會　長：____________________</div>
+          </div>
+        </div>
+      
+        <div class="section-head" style="margin-top:8px;">
+          <div>
+            <h2 style="font-size:16px;">請款彙整清單</h2>
+            <p>待入帳項目可單筆或批次轉入總帳。</p>
+          </div>
+        </div>
         <div class="card card-indigo no-print">
           <div class="card-header card-header-indigo">
             <h2>116年度 出納請款明細（待入帳項目可單筆或批次轉入總帳）</h2>
@@ -898,82 +993,7 @@
             </table>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: 05 零用金請款單製作 ==================== -->
-    <section id="tab-pettycash" class="tab-panel">
-      <div class="stack">
-        <div class="card card-pad no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-          <div class="btn-group">
-            <label for="pc-load-batch" style="font-size:12.5px; font-weight:600; color:var(--text-sub);">載入已存請款單：</label>
-            <select id="pc-load-batch" style="width:auto; min-width:180px;">
-              <option value="">-- 建立空白新請款單 --</option>
-            </select>
-            <button id="btn-pc-add-row" type="button" class="btn btn-soft">
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span>新增一列</span>
-            </button>
-            <button id="btn-pc-clear" type="button" class="btn btn-outline">清空重填</button>
-          </div>
-          <div class="btn-group">
-            <button id="btn-pc-save-vouchers" type="button" class="btn btn-primary">存入「出納請款彙整」</button>
-            <button id="btn-pc-print" type="button" class="btn btn-outline">列印簽核單</button>
-          </div>
-        </div>
-
-        <div class="card paper-sheet">
-          <div class="paper-title">
-            <h2>新北市平溪區菁桐國民小學</h2>
-            <h3>116年度 家長會零用金請款清單</h3>
-          </div>
-          <div class="paper-meta">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="fw-semi">請款日期：中華民國</span>
-              <input id="pc-roc-year" type="number" class="inline-num tabular-nums" value="116" />
-              <span>年</span>
-              <input id="pc-roc-month" type="number" min="1" max="12" class="inline-num-sm tabular-nums" value="1" />
-              <span>月</span>
-              <input id="pc-roc-day" type="number" min="1" max="31" class="inline-num-sm tabular-nums" value="1" />
-              <span>日</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <label for="pc-voucher-no" class="fw-semi">請款單號：</label>
-              <input id="pc-voucher-no" type="text" class="inline-vno tabular-nums" value="NO.1160101" />
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>科　　目</th>
-                  <th class="no-print" style="width:125px;">建議基金別</th>
-                  <th class="text-right" style="width:125px;">應收金額</th>
-                  <th class="text-right" style="width:125px;">應付金額</th>
-                  <th class="text-right bg-auto" style="width:125px;">差額 [Auto]</th>
-                  <th class="no-print" style="width:40px;"></th>
-                </tr>
-              </thead>
-              <tbody id="pc-table-body"></tbody>
-              <tfoot class="tabular-nums">
-                <tr>
-                  <td class="text-center">合　計</td>
-                  <td class="no-print"></td>
-                  <td id="pc-total-rec" class="text-right text-emerald">$0</td>
-                  <td id="pc-total-pay" class="text-right text-rose">$0</td>
-                  <td id="pc-total-diff" class="text-right">$0</td>
-                  <td class="no-print"></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-
-          <div class="signoff-2">
-            <div>出　納：____________________</div>
-            <div>會　長：____________________</div>
-          </div>
-        </div>
+      
       </div>
     </section>
 
@@ -1444,6 +1464,24 @@
       document.getElementById('kpi-expense').textContent = fmtMoney(grandTotals.expense);
       document.getElementById('kpi-balance').textContent = fmtMoney(grandTotals.balance);
       document.getElementById('kpi-count').textContent = `116年度累計 ${grandTotals.count} 筆收支紀錄`;
+      (function renderMonthKpi() {
+        const now = new Date();
+        const rocY = now.getFullYear() - 1911;
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const prefix = `${rocY}.${mm}`;
+        let mInc = 0, mExp = 0, mCount = 0;
+        (state.ledger || []).forEach(r => {
+          const d = String(r.date || '').trim().replace(/[\/-]/g, '.');
+          const parts = d.split('.');
+          const norm = parts.length >= 2 ? `${parts[0]}.${String(parts[1]).padStart(2, '0')}` : '';
+          if (norm === prefix) { mInc += Number(r.income) || 0; mExp += Number(r.expense) || 0; mCount += 1; }
+        });
+        document.getElementById('kpi-month-label').textContent = `本月收支（${rocY}年${now.getMonth() + 1}月）`;
+        document.getElementById('kpi-month-income').textContent = fmtMoney(mInc);
+        document.getElementById('kpi-month-expense').textContent = fmtMoney(mExp);
+        document.getElementById('kpi-month-net').textContent = fmtMoney(mInc - mExp);
+        document.getElementById('kpi-month-count').textContent = `共 ${mCount} 筆`;
+      })();
 
       const tbody = document.getElementById('summary-table-body');
       let html = '';
