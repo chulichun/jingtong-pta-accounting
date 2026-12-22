@@ -493,6 +493,10 @@
           <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>04 備份與說明</span>
         </button>
+        <button type="button" data-tab="tab-xmas" class="nav-btn">
+          <span aria-hidden="true">🎄</span>
+          <span>聖誕晚會</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -1076,6 +1080,55 @@
             <span id="storage-status" class="text-muted" style="font-size:12px;">自動儲存狀態：已啟用（116年度獨立離線帳冊）</span>
             <button id="btn-reset-all" type="button" class="btn btn-danger-outline">重設為 116年度初始開帳狀態</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: 🎄 聖誕晚會簽到收款（臨時功能） ==================== -->
+    <section id="tab-xmas" class="tab-panel">
+      <div class="stack">
+        <div class="section-head">
+          <div>
+            <h2>🎄 聖誕晚會 簽到與收款</h2>
+            <p>今晚活動臨時功能：逐筆簽到、收款，結束後一鍵入帳到「歡樂基金」。資料存在本瀏覽器，不影響既有帳冊。</p>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px 20px;">
+          <div id="xmas-stats" style="display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px;"></div>
+          <div id="xmas-posted-note" style="margin-top:8px;font-size:13px;color:var(--text-muted);"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+            <button id="btn-xmas-post" type="button" class="btn btn-primary" style="flex:1;min-width:200px;padding:14px;font-size:16px;">一鍵入帳到歡樂基金</button>
+            <button id="btn-xmas-export" type="button" class="btn btn-outline" style="padding:14px 18px;font-size:15px;">匯出簽到收款 CSV</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px 20px;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <label style="flex:1;min-width:160px;">新增姓名
+              <input id="xmas-new-name" type="text" placeholder="輸入姓名後按新增" style="width:100%;margin-top:4px;">
+            </label>
+            <button id="btn-xmas-add" type="button" class="btn btn-primary" style="padding:11px 20px;">新增</button>
+            <label style="min-width:140px;">每人應收（元）
+              <input id="xmas-default-amount" type="number" min="0" step="1" placeholder="例如 300" style="width:100%;margin-top:4px;">
+            </label>
+            <button id="btn-xmas-apply-amount" type="button" class="btn btn-outline" style="padding:11px 16px;">套用全部</button>
+          </div>
+          <details style="margin-top:14px;">
+            <summary style="cursor:pointer;font-weight:600;">貼上整份名單匯入（一行一人）</summary>
+            <textarea id="xmas-import-text" rows="6" placeholder="一行一個姓名，貼上後按匯入（重複姓名自動略過）" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--border-strong);border-radius:8px;font-size:15px;box-sizing:border-box;"></textarea>
+            <button id="btn-xmas-import" type="button" class="btn btn-primary" style="margin-top:10px;padding:11px 20px;">匯入名單</button>
+          </details>
+        </div>
+
+        <div class="card" style="padding:16px 20px;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <input id="xmas-search" type="search" placeholder="搜尋姓名…" style="flex:1;min-width:160px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:15px;">
+              <input id="xmas-only-unpaid" type="checkbox" style="width:20px;height:20px;"> 只看未收款
+            </label>
+          </div>
+          <div id="xmas-list" style="margin-top:14px;display:flex;flex-direction:column;gap:10px;"></div>
         </div>
       </div>
     </section>
@@ -2261,6 +2314,172 @@
         });
       });
     }
+
+
+    /* ===== 🎄 聖誕晚會簽到收款（臨時功能，獨立儲存） ===== */
+    const XMAS_KEY = 'pta116_xmas_party_v1';
+    let xmas = { people: [], defaultAmount: 0, postedAmount: 0, postedDate: '' };
+
+    function xmasLoad() {
+      try {
+        const raw = localStorage.getItem(XMAS_KEY);
+        if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.people)) xmas = p; }
+      } catch (e) {}
+    }
+    function xmasSave() {
+      try { localStorage.setItem(XMAS_KEY, JSON.stringify(xmas)); } catch (e) {}
+    }
+    function xmasTodayRoc() {
+      const d = new Date();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return (d.getFullYear() - 1911) + '.' + mm + '.' + dd;
+    }
+    function xmasTotals() {
+      const t = { total: xmas.people.length, checkedIn: 0, paidCount: 0, paidSum: 0, unpaidNames: [] };
+      xmas.people.forEach(p => {
+        if (p.checkedIn) t.checkedIn++;
+        if (p.paid) { t.paidCount++; t.paidSum += Number(p.amount) || 0; }
+        else t.unpaidNames.push(p.name);
+      });
+      return t;
+    }
+    function renderXmas() {
+      const t = xmasTotals();
+      document.getElementById('xmas-stats').innerHTML =
+        '<span>應到 <strong>' + t.total + '</strong> 人</span>' +
+        '<span>已簽到 <strong>' + t.checkedIn + '</strong> 人</span>' +
+        '<span>已收款 <strong>' + t.paidCount + '</strong> 人</span>' +
+        '<span>已收總額 <strong>' + fmtMoney(t.paidSum) + '</strong></span>' +
+        '<span>未收款 <strong>' + t.unpaidNames.length + '</strong> 人</span>';
+      const diff = t.paidSum - (Number(xmas.postedAmount) || 0);
+      const note = document.getElementById('xmas-posted-note');
+      const postBtn = document.getElementById('btn-xmas-post');
+      if (xmas.postedAmount > 0 && diff === 0) {
+        note.textContent = '已於 ' + xmas.postedDate + ' 入帳歡樂基金 ' + fmtMoney(xmas.postedAmount) + '，收款總額未變動，不需重複入帳。';
+        postBtn.disabled = true; postBtn.textContent = '已入帳 ✓';
+      } else if (xmas.postedAmount > 0 && diff !== 0) {
+        note.textContent = '已入帳 ' + fmtMoney(xmas.postedAmount) + '（' + xmas.postedDate + '），目前差額 ' + fmtMoney(diff) + ' 尚未入帳。';
+        postBtn.disabled = diff <= 0; postBtn.textContent = '入帳差額 ' + fmtMoney(diff) + ' 到歡樂基金';
+      } else {
+        note.textContent = t.paidSum > 0 ? '尚未入帳，收款完成後按下方按鈕一次入帳。' : '';
+        postBtn.disabled = t.paidSum <= 0; postBtn.textContent = '一鍵入帳到歡樂基金（' + fmtMoney(t.paidSum) + '）';
+      }
+      const kw = document.getElementById('xmas-search').value.trim();
+      const onlyUnpaid = document.getElementById('xmas-only-unpaid').checked;
+      const list = document.getElementById('xmas-list');
+      const rows = xmas.people.filter(p => (!kw || p.name.includes(kw)) && (!onlyUnpaid || !p.paid));
+      if (!rows.length) {
+        list.innerHTML = '<p style="color:var(--text-muted);margin:6px 0;">' +
+          (xmas.people.length ? '沒有符合的名單。' : '尚無名單，請新增姓名或貼上整份名單匯入。') + '</p>';
+        return;
+      }
+      list.innerHTML = rows.map(p => {
+        const btn = (action, on, label) =>
+          '<button type="button" data-xmas-action="' + action + '" data-id="' + p.id + '" style="flex:1;min-width:110px;padding:14px 8px;font-size:16px;font-weight:700;border-radius:10px;cursor:pointer;border:2px solid ' +
+          (on ? '#0f766e' : '#cbd5e1') + ';background:' + (on ? '#0f766e' : '#fff') + ';color:' + (on ? '#fff' : '#475569') + ';">' +
+          (on ? '✓ ' : '') + label + '</button>';
+        return '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:12px;">' +
+          '<div style="flex:1;min-width:110px;font-size:17px;font-weight:700;">' + escapeHtml(p.name) + '</div>' +
+          '<label style="font-size:13px;color:var(--text-muted);">應收 ' +
+          '<input type="number" min="0" step="1" data-xmas-amount="' + p.id + '" value="' + (Number(p.amount) || 0) + '" style="width:90px;padding:9px;font-size:15px;"></label>' +
+          btn('checkin', p.checkedIn, '簽到') + btn('paid', p.paid, '已收款') +
+          '<button type="button" data-xmas-action="del" data-id="' + p.id + '" title="刪除此人" style="padding:12px 10px;border:0;background:none;color:#be123c;font-size:16px;cursor:pointer;">✕</button>' +
+          '</div>';
+      }).join('');
+    }
+    function xmasAddNames(names) {
+      const exist = new Set(xmas.people.map(p => p.name));
+      let added = 0, skipped = 0;
+      names.forEach(n => {
+        const name = String(n || '').trim();
+        if (!name) return;
+        if (exist.has(name)) { skipped++; return; }
+        exist.add(name);
+        xmas.people.push({ id: Date.now() + '-' + added + '-' + Math.random().toString(36).slice(2, 7),
+          name, amount: Number(xmas.defaultAmount) || 0, checkedIn: false, paid: false });
+        added++;
+      });
+      xmasSave(); renderXmas();
+      return { added, skipped };
+    }
+    function bindXmas() {
+      xmasLoad();
+      const amtInput = document.getElementById('xmas-default-amount');
+      if (xmas.defaultAmount) amtInput.value = xmas.defaultAmount;
+      document.getElementById('btn-xmas-add').addEventListener('click', () => {
+        const inp = document.getElementById('xmas-new-name');
+        if (!inp.value.trim()) { showToast('請先輸入姓名'); return; }
+        const r = xmasAddNames([inp.value]);
+        inp.value = ''; inp.focus();
+        showToast(r.added ? '已新增名單' : '此姓名已在名單中');
+      });
+      document.getElementById('xmas-new-name').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-xmas-add').click(); }
+      });
+      document.getElementById('btn-xmas-import').addEventListener('click', () => {
+        const ta = document.getElementById('xmas-import-text');
+        const r = xmasAddNames(ta.value.split(/\r?\n/));
+        ta.value = '';
+        showToast('匯入完成：新增 ' + r.added + ' 人' + (r.skipped ? '，略過重複 ' + r.skipped + ' 人' : ''));
+      });
+      document.getElementById('btn-xmas-apply-amount').addEventListener('click', () => {
+        const v = Math.round(Number(amtInput.value) || 0);
+        xmas.defaultAmount = v;
+        xmas.people.forEach(p => { p.amount = v; });
+        xmasSave(); renderXmas();
+        showToast('已套用每人應收 ' + fmtMoney(v) + '（共 ' + xmas.people.length + ' 人）');
+      });
+      document.getElementById('xmas-search').addEventListener('input', renderXmas);
+      document.getElementById('xmas-only-unpaid').addEventListener('change', renderXmas);
+      document.getElementById('xmas-list').addEventListener('click', e => {
+        const b = e.target.closest('button[data-xmas-action]');
+        if (!b) return;
+        const p = xmas.people.find(x => String(x.id) === String(b.dataset.id));
+        if (!p) return;
+        if (b.dataset.xmasAction === 'checkin') p.checkedIn = !p.checkedIn;
+        else if (b.dataset.xmasAction === 'paid') p.paid = !p.paid;
+        else if (b.dataset.xmasAction === 'del') {
+          openConfirm('刪除名單', '確定要刪除「' + p.name + '」嗎？', () => {
+            xmas.people = xmas.people.filter(x => String(x.id) !== String(p.id));
+            xmasSave(); renderXmas();
+          });
+          return;
+        }
+        xmasSave(); renderXmas();
+      });
+      document.getElementById('xmas-list').addEventListener('change', e => {
+        const inp = e.target.closest('input[data-xmas-amount]');
+        if (!inp) return;
+        const p = xmas.people.find(x => String(x.id) === String(inp.dataset.xmasAmount));
+        if (p) { p.amount = Math.round(Number(inp.value) || 0); xmasSave(); renderXmas(); }
+      });
+      document.getElementById('btn-xmas-post').addEventListener('click', () => {
+        const t = xmasTotals();
+        const diff = t.paidSum - (Number(xmas.postedAmount) || 0);
+        if (diff <= 0) { showToast('目前沒有待入帳的收款金額'); return; }
+        const date = xmasTodayRoc();
+        openConfirm('入帳歡樂基金',
+          '確定將聖誕晚會收款 ' + fmtMoney(diff) + '（已收款 ' + t.paidCount + ' 人）以 ' + date + ' 入帳到「歡樂基金」收入嗎？',
+          () => {
+            const nextId = state.ledger.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
+            state.ledger.push({ id: nextId, date, fund: '歡樂基金', desc: '聖誕晚會收款',
+              income: diff, expense: 0, voucher: '', note: '聖誕晚會簽到收款，已收款 ' + t.paidCount + ' 人' });
+            xmas.postedAmount = t.paidSum; xmas.postedDate = date;
+            xmasSave(); saveState(); renderAll(); renderXmas();
+            showToast('已入帳歡樂基金 ' + fmtMoney(diff));
+          });
+      });
+      document.getElementById('btn-xmas-export').addEventListener('click', () => {
+        const rows = [['姓名', '應收金額', '簽到', '已收款']].concat(
+          xmas.people.map(p => [p.name, Number(p.amount) || 0, p.checkedIn ? '是' : '否', p.paid ? '是' : '否']));
+        const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+        downloadFile('聖誕晚會簽到收款清單.csv', csv, 'text/csv;charset=utf-8');
+        showToast('已匯出簽到收款清單 CSV');
+      });
+      renderXmas();
+    }
+    window.addEventListener('DOMContentLoaded', bindXmas);
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
