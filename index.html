@@ -1106,7 +1106,7 @@
         <div class="card" style="padding:16px 20px;">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
             <label style="flex:1;min-width:160px;">新增姓名
-              <input id="xmas-new-name" type="text" placeholder="輸入姓名後按新增，或直接手寫簽到" style="width:100%;margin-top:4px;">
+              <input id="xmas-new-name" type="text" placeholder="可留空，直接按下方簽名簽到" style="width:100%;margin-top:4px;">
             </label>
             <button id="btn-xmas-add" type="button" class="btn btn-primary" style="padding:11px 20px;">新增</button>
             <button id="btn-xmas-add-sign" type="button" class="btn btn-primary" style="padding:11px 20px;background:#047857;">✍ 新增並簽到</button>
@@ -1115,6 +1115,7 @@
             </label>
             <button id="btn-xmas-apply-amount" type="button" class="btn btn-outline" style="padding:11px 16px;">套用全部</button>
           </div>
+          <button id="btn-xmas-direct-sign" type="button" class="btn btn-primary" style="width:100%;margin-top:14px;padding:18px;font-size:19px;font-weight:800;background:#047857;">✍ 直接簽名簽到（免打名字）</button>
           <details style="margin-top:14px;">
             <summary style="cursor:pointer;font-weight:600;">貼上整份名單匯入（一行一人）</summary>
             <textarea id="xmas-import-text" rows="6" placeholder="一行一個姓名，貼上後按匯入（重複姓名自動略過）" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--border-strong);border-radius:8px;font-size:15px;box-sizing:border-box;"></textarea>
@@ -2412,7 +2413,8 @@
           : '';
         const checkinLabel = p.signature ? '已簽到（重簽）' : (p.checkedIn ? '已簽到（補簽名）' : '✍ 手寫簽到');
         return '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:12px;">' +
-          '<div style="flex:1;min-width:110px;font-size:17px;font-weight:700;">' + escapeHtml(p.name) + sigHtml + '</div>' +
+          '<div style="flex:1;min-width:110px;">' +
+          '<input type="text" data-xmas-name="' + p.id + '" value="' + escapeHtml(p.name) + '" title="可修改姓名" style="width:100%;max-width:200px;padding:8px;font-size:17px;font-weight:700;border:1px solid transparent;border-radius:8px;background:transparent;">' + sigHtml + '</div>' +
           '<label style="font-size:13px;color:var(--text-muted);">應收 ' +
           '<input type="number" min="0" step="1" data-xmas-amount="' + p.id + '" value="' + (Number(p.amount) || 0) + '" style="width:90px;padding:9px;font-size:15px;"></label>' +
           btn('checkin', p.checkedIn, checkinLabel) + btn('paid', p.paid, '已收款') +
@@ -2567,6 +2569,24 @@
         if (e.target.id === 'xmas-sig-view') e.target.style.display = 'none';
       });
     }
+    function xmasNextSigName() {
+      let max = 0;
+      xmas.people.forEach(p => {
+        const m = String(p.name || '').match(/^簽名\s*(\d+)$/);
+        if (m) max = Math.max(max, Number(m[1]) || 0);
+      });
+      let n = max + 1;
+      while (xmas.people.some(p => p.name === '簽名 ' + n)) n++;
+      return '簽名 ' + n;
+    }
+    function xmasStartPendingSign(name) {
+      const amtVal = document.getElementById('xmas-default-amount').value;
+      const amount = amtVal !== '' ? Math.round(Number(amtVal) || 0) : (Number(xmas.defaultAmount) || 0);
+      const pending = { id: Date.now() + '-new-' + Math.random().toString(36).slice(2, 7),
+        name, amount, checkedIn: false, paid: false };
+      xmasOpenSig(pending);
+      xmasSigPendingNew = true;
+    }
     function bindXmas() {
       xmasLoad();
       const amtInput = document.getElementById('xmas-default-amount');
@@ -2580,15 +2600,12 @@
       });
       document.getElementById('btn-xmas-add-sign').addEventListener('click', () => {
         const inp = document.getElementById('xmas-new-name');
-        const name = inp.value.trim();
-        if (!name) { showToast('請先輸入姓名'); inp.focus(); return; }
+        const name = inp.value.trim() || xmasNextSigName();
         if (xmas.people.some(p => p.name === name)) { showToast('此姓名已在名單中，請在清單中簽到'); return; }
-        const amtVal = document.getElementById('xmas-default-amount').value;
-        const amount = amtVal !== '' ? Math.round(Number(amtVal) || 0) : (Number(xmas.defaultAmount) || 0);
-        const pending = { id: Date.now() + '-new-' + Math.random().toString(36).slice(2, 7),
-          name, amount, checkedIn: false, paid: false };
-        xmasOpenSig(pending);
-        xmasSigPendingNew = true;
+        xmasStartPendingSign(name);
+      });
+      document.getElementById('btn-xmas-direct-sign').addEventListener('click', () => {
+        xmasStartPendingSign(xmasNextSigName());
       });
       document.getElementById('xmas-new-name').addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-xmas-add').click(); }
@@ -2633,6 +2650,19 @@
         xmasSave(); renderXmas();
       });
       document.getElementById('xmas-list').addEventListener('change', e => {
+        const nameInp = e.target.closest('input[data-xmas-name]');
+        if (nameInp) {
+          const p = xmas.people.find(x => String(x.id) === String(nameInp.dataset.xmasName));
+          if (!p) return;
+          const v = nameInp.value.trim();
+          if (!v) { showToast('姓名不可空白'); renderXmas(); return; }
+          if (xmas.people.some(x => String(x.id) !== String(p.id) && x.name === v)) {
+            showToast('此姓名已在名單中'); renderXmas(); return;
+          }
+          p.name = v; xmasSave(); renderXmas();
+          showToast('已改名為「' + v + '」');
+          return;
+        }
         const inp = e.target.closest('input[data-xmas-amount]');
         if (!inp) return;
         const p = xmas.people.find(x => String(x.id) === String(inp.dataset.xmasAmount));
