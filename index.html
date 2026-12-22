@@ -1135,6 +1135,29 @@
 
   </main>
 
+  <!-- 🎄 聖誕晚會手寫簽名板（全螢幕） -->
+  <div id="xmas-sig-overlay" class="no-print" style="display:none;position:fixed;inset:0;z-index:9998;background:#f1f5f9;flex-direction:column;">
+    <div style="padding:16px 20px 8px;text-align:center;">
+      <div id="xmas-sig-title" style="font-size:22px;font-weight:800;color:#0f172a;">手寫簽到</div>
+      <div style="font-size:14px;color:#64748b;margin-top:2px;">請在下方空白處用手指或觸控筆簽名</div>
+    </div>
+    <div style="flex:1;margin:10px 16px;background:#fff;border:2px dashed #94a3b8;border-radius:16px;overflow:hidden;position:relative;">
+      <canvas id="xmas-sig-canvas" style="display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;"></canvas>
+    </div>
+    <div style="display:flex;gap:10px;padding:6px 16px 22px;">
+      <button id="btn-xmas-sig-clear" type="button" class="btn btn-outline" style="flex:1;padding:16px 8px;font-size:17px;">清除重寫</button>
+      <button id="btn-xmas-sig-cancel" type="button" class="btn btn-outline" style="flex:1;padding:16px 8px;font-size:17px;">取消</button>
+      <button id="btn-xmas-sig-done" type="button" class="btn btn-primary" style="flex:2;padding:16px 8px;font-size:18px;font-weight:700;">完成簽到</button>
+    </div>
+  </div>
+
+  <!-- 🎄 簽名放大檢視 -->
+  <div id="xmas-sig-view" class="no-print" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.85);flex-direction:column;align-items:center;justify-content:center;padding:20px;">
+    <div id="xmas-sig-view-title" style="color:#fff;font-size:19px;font-weight:700;margin-bottom:12px;text-align:center;"></div>
+    <img id="xmas-sig-view-img" alt="簽名" style="max-width:94vw;max-height:68vh;background:#fff;border-radius:14px;padding:10px;box-sizing:border-box;">
+    <button id="btn-xmas-sig-view-close" type="button" class="btn btn-primary" style="margin-top:18px;padding:14px 44px;font-size:17px;">關閉</button>
+  </div>
+
   <footer class="app-footer">
     新北市平溪區菁桐國民小學家長會 116年度帳務管理系統（離線單檔版）｜朱禮群製作
   </footer>
@@ -2327,7 +2350,8 @@
       } catch (e) {}
     }
     function xmasSave() {
-      try { localStorage.setItem(XMAS_KEY, JSON.stringify(xmas)); } catch (e) {}
+      try { localStorage.setItem(XMAS_KEY, JSON.stringify(xmas)); }
+      catch (e) { showToast('⚠ 儲存空間不足，簽名可能未存下，請匯出 CSV 備份'); }
     }
     function xmasTodayRoc() {
       const d = new Date();
@@ -2379,11 +2403,18 @@
           '<button type="button" data-xmas-action="' + action + '" data-id="' + p.id + '" style="flex:1;min-width:110px;padding:14px 8px;font-size:16px;font-weight:700;border-radius:10px;cursor:pointer;border:2px solid ' +
           (on ? '#0f766e' : '#cbd5e1') + ';background:' + (on ? '#0f766e' : '#fff') + ';color:' + (on ? '#fff' : '#475569') + ';">' +
           (on ? '✓ ' : '') + label + '</button>';
+        const sigHtml = p.signature
+          ? '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;">' +
+            '<button type="button" data-xmas-action="viewsig" data-id="' + p.id + '" title="放大檢視簽名" style="padding:2px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;">' +
+            '<img src="' + p.signature + '" alt="簽名" style="display:block;height:40px;max-width:130px;object-fit:contain;"></button>' +
+            '<span style="font-size:12px;color:var(--text-muted);font-weight:400;">' + escapeHtml(p.signedAt || '') + '</span></div>'
+          : '';
+        const checkinLabel = p.signature ? '已簽到（重簽）' : (p.checkedIn ? '已簽到（補簽名）' : '✍ 手寫簽到');
         return '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:12px;">' +
-          '<div style="flex:1;min-width:110px;font-size:17px;font-weight:700;">' + escapeHtml(p.name) + '</div>' +
+          '<div style="flex:1;min-width:110px;font-size:17px;font-weight:700;">' + escapeHtml(p.name) + sigHtml + '</div>' +
           '<label style="font-size:13px;color:var(--text-muted);">應收 ' +
           '<input type="number" min="0" step="1" data-xmas-amount="' + p.id + '" value="' + (Number(p.amount) || 0) + '" style="width:90px;padding:9px;font-size:15px;"></label>' +
-          btn('checkin', p.checkedIn, '簽到') + btn('paid', p.paid, '已收款') +
+          btn('checkin', p.checkedIn, checkinLabel) + btn('paid', p.paid, '已收款') +
           '<button type="button" data-xmas-action="del" data-id="' + p.id + '" title="刪除此人" style="padding:12px 10px;border:0;background:none;color:#be123c;font-size:16px;cursor:pointer;">✕</button>' +
           '</div>';
       }).join('');
@@ -2402,6 +2433,130 @@
       });
       xmasSave(); renderXmas();
       return { added, skipped };
+    }
+
+    /* ===== 🎄 手寫簽名板 ===== */
+    let xmasSigTarget = null;
+    let xmasSigHasInk = false;
+    let xmasSigDrawing = false;
+    let xmasSigLast = null;
+    let xmasSigMid = null;
+
+    function xmasSigCanvasSetup() {
+      const canvas = document.getElementById('xmas-sig-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      xmasSigHasInk = false;
+      xmasSigLast = null;
+      xmasSigMid = null;
+    }
+    function xmasOpenSig(p) {
+      xmasSigTarget = p;
+      document.getElementById('xmas-sig-title').textContent = p.name + ' — 手寫簽到';
+      const ov = document.getElementById('xmas-sig-overlay');
+      ov.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(xmasSigCanvasSetup);
+    }
+    function xmasCloseSig() {
+      document.getElementById('xmas-sig-overlay').style.display = 'none';
+      document.body.style.overflow = '';
+      xmasSigTarget = null;
+      xmasSigDrawing = false;
+    }
+    function xmasOpenSigView(p) {
+      if (!p.signature) return;
+      document.getElementById('xmas-sig-view-title').textContent =
+        p.name + ' 的簽名' + (p.signedAt ? '（' + p.signedAt + '）' : '');
+      document.getElementById('xmas-sig-view-img').src = p.signature;
+      document.getElementById('xmas-sig-view').style.display = 'flex';
+    }
+    function xmasSigPos(e) {
+      const rect = document.getElementById('xmas-sig-canvas').getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    function bindXmasSig() {
+      const canvas = document.getElementById('xmas-sig-canvas');
+      canvas.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        xmasSigDrawing = true;
+        xmasSigLast = xmasSigPos(e);
+        xmasSigMid = xmasSigLast;
+        const ctx = canvas.getContext('2d');
+        ctx.beginPath();
+        ctx.arc(xmasSigLast.x, xmasSigLast.y, 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        xmasSigHasInk = true;
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!xmasSigDrawing) return;
+        e.preventDefault();
+        const pos = xmasSigPos(e);
+        const mid = { x: (xmasSigLast.x + pos.x) / 2, y: (xmasSigLast.y + pos.y) / 2 };
+        const ctx = canvas.getContext('2d');
+        ctx.beginPath();
+        ctx.moveTo(xmasSigMid.x, xmasSigMid.y);
+        ctx.quadraticCurveTo(xmasSigLast.x, xmasSigLast.y, mid.x, mid.y);
+        ctx.stroke();
+        xmasSigLast = pos;
+        xmasSigMid = mid;
+        xmasSigHasInk = true;
+      });
+      const endStroke = e => {
+        if (!xmasSigDrawing) return;
+        e.preventDefault();
+        xmasSigDrawing = false;
+        xmasSigLast = null;
+        xmasSigMid = null;
+      };
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+      canvas.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+      document.getElementById('btn-xmas-sig-clear').addEventListener('click', xmasSigCanvasSetup);
+      document.getElementById('btn-xmas-sig-cancel').addEventListener('click', xmasCloseSig);
+      document.getElementById('btn-xmas-sig-done').addEventListener('click', () => {
+        if (!xmasSigTarget) { xmasCloseSig(); return; }
+        if (!xmasSigHasInk) { showToast('請先在空白處簽名'); return; }
+        const src = document.getElementById('xmas-sig-canvas');
+        const maxW = 600;
+        const scale = Math.min(1, maxW / src.width);
+        const out = document.createElement('canvas');
+        out.width = Math.max(1, Math.round(src.width * scale));
+        out.height = Math.max(1, Math.round(src.height * scale));
+        const octx = out.getContext('2d');
+        octx.fillStyle = '#ffffff';
+        octx.fillRect(0, 0, out.width, out.height);
+        octx.drawImage(src, 0, 0, out.width, out.height);
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        xmasSigTarget.signature = out.toDataURL('image/png');
+        xmasSigTarget.signedAt = now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate()) +
+          ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+        xmasSigTarget.checkedIn = true;
+        const name = xmasSigTarget.name;
+        xmasSave();
+        xmasCloseSig();
+        renderXmas();
+        showToast(name + ' 簽到完成 ✓');
+      });
+      document.getElementById('btn-xmas-sig-view-close').addEventListener('click', () => {
+        document.getElementById('xmas-sig-view').style.display = 'none';
+      });
+      document.getElementById('xmas-sig-view').addEventListener('click', e => {
+        if (e.target.id === 'xmas-sig-view') e.target.style.display = 'none';
+      });
     }
     function bindXmas() {
       xmasLoad();
@@ -2437,7 +2592,15 @@
         if (!b) return;
         const p = xmas.people.find(x => String(x.id) === String(b.dataset.id));
         if (!p) return;
-        if (b.dataset.xmasAction === 'checkin') p.checkedIn = !p.checkedIn;
+        if (b.dataset.xmasAction === 'checkin') {
+          if (p.signature) {
+            openConfirm('重新簽名', '「' + p.name + '」已完成手寫簽到，確定要重簽並覆蓋原簽名嗎？', () => xmasOpenSig(p));
+          } else {
+            xmasOpenSig(p);
+          }
+          return;
+        }
+        else if (b.dataset.xmasAction === 'viewsig') { xmasOpenSigView(p); return; }
         else if (b.dataset.xmasAction === 'paid') p.paid = !p.paid;
         else if (b.dataset.xmasAction === 'del') {
           openConfirm('刪除名單', '確定要刪除「' + p.name + '」嗎？', () => {
@@ -2471,12 +2634,13 @@
           });
       });
       document.getElementById('btn-xmas-export').addEventListener('click', () => {
-        const rows = [['姓名', '應收金額', '簽到', '已收款']].concat(
-          xmas.people.map(p => [p.name, Number(p.amount) || 0, p.checkedIn ? '是' : '否', p.paid ? '是' : '否']));
+        const rows = [['姓名', '應收金額', '簽到', '簽到時間', '已收款']].concat(
+          xmas.people.map(p => [p.name, Number(p.amount) || 0, p.checkedIn ? '是' : '否', p.signedAt || '', p.paid ? '是' : '否']));
         const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
         downloadFile('聖誕晚會簽到收款清單.csv', csv, 'text/csv;charset=utf-8');
         showToast('已匯出簽到收款清單 CSV');
       });
+      bindXmasSig();
       renderXmas();
     }
     window.addEventListener('DOMContentLoaded', bindXmas);
