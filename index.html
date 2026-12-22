@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>菁桐國小家長會 116年度帳務管理系統（離線單檔版）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-sub: #475569;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    body { display: flex; flex-direction: column; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .svg-icon { width: 16px; height: 16px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .svg-icon-lg { width: 20px; height: 20px; }
+
+    /* Header & Nav */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+    @media (min-width: 960px) { .brand-row { width: auto; } }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--teal); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: var(--shadow);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+    .offline-pill {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      padding: 1px 7px; border-radius: 999px;
+      background: #ccfbf1; color: #0f766e; margin-left: 6px; vertical-align: middle;
+    }
+    .mobile-menu-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-sub); cursor: pointer;
+    }
+    @media (min-width: 960px) { .mobile-menu-btn { display: none; } }
+
+    nav#main-nav {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    @media (max-width: 959px) {
+      nav#main-nav { width: 100%; padding-top: 6px; border-top: 1px solid var(--border); }
+      nav#main-nav.mobile-hidden { display: none; }
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-sub);
+      padding: 8px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active {
+      background: var(--teal); color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 118, 110, 0.35);
+    }
+
+    /* Layout */
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    footer.app-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 12px; }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+    .section-head p { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--teal); color: #fff; box-shadow: var(--shadow); }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-indigo { background: var(--indigo); color: #fff; box-shadow: var(--shadow); }
+    .btn-indigo:hover { background: var(--indigo-dark); }
+    .btn-outline { background: var(--surface); color: var(--text-sub); border-color: var(--border-strong); font-weight: 500; }
+    .btn-outline:hover { background: var(--surface-alt); color: var(--text); }
+    .btn-soft { background: var(--surface-alt); color: var(--text-sub); font-weight: 500; }
+    .btn-soft:hover { background: #e2e8f0; color: var(--text); }
+    .btn-danger-outline { background: var(--surface); color: var(--rose); border-color: #fecdd3; font-size: 12.5px; }
+    .btn-danger-outline:hover { background: var(--rose-soft); }
+    .btn-danger { background: #e11d48; color: #fff; }
+    .btn-danger:hover { background: #be123c; }
+    .btn-xs { padding: 4px 8px; font-size: 12px; border-radius: 6px; font-weight: 500; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-pad { padding: 18px 20px; }
+    .card-teal { border-color: var(--teal-border); }
+    .card-indigo { border-color: var(--indigo-border); }
+    .card-header {
+      padding: 13px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card-header-teal { background: var(--teal-soft); border-bottom-color: var(--teal-border); color: #134e4a; }
+    .card-header-indigo { background: var(--indigo-soft); border-bottom-color: var(--indigo-border); color: #312e81; }
+    .card-header h2, .card-header h3 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card-highlight {
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .kpi-card-highlight .kpi-top { color: #ccfbf1; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 8px; line-height: 1.2; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+    .kpi-card-highlight .kpi-sub { color: #ccfbf1; }
+    .kpi-pill { background: var(--surface-alt); color: var(--text-sub); padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+
+    /* Form Grid */
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 640px) { .form-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .form-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .form-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) { .form-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .form-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .form-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 640px) { .form-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .form-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .col-span-2 { grid-column: span 1; }
+    @media (min-width: 1024px) { .col-span-2 { grid-column: span 2; } }
+
+    label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 5px; }
+    input[type="text"], input[type="number"], input[type="search"], select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, input[type="search"]:focus, select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .input-row { display: flex; gap: 6px; }
+    input[type="date"].date-helper {
+      width: 40px; padding: 4px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: #fff; cursor: pointer; flex-shrink: 0;
+    }
+    .field-hint { font-size: 11px; color: var(--text-muted); margin: 4px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .form-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .preview-chip {
+      font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+      background: var(--surface-alt); color: var(--text-sub);
+    }
+    .preview-chip.ok { background: #ccfbf1; color: #115e59; }
+    .preview-chip.warn { background: #ffe4e6; color: #9f1239; }
+
+    /* Subtotal Strip */
+    .subtotal-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      background: #f8fafc; border: 1px solid var(--border); font-size: 13px;
+    }
+    .subtotal-items { display: flex; flex-wrap: wrap; gap: 16px; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .table-wrap-flush { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    thead th {
+      background: #f1f5f9; color: var(--text-sub); font-size: 12px; font-weight: 600;
+      padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.clickable-row { cursor: pointer; }
+    tbody tr.clickable-row:hover { background: #f0fdfa; }
+    tbody tr.row-subtotal { background: #f8fafc; font-weight: 600; border-top: 1px solid var(--border-strong); }
+    tbody tr.row-total { background: #f0fdfa; font-weight: 700; color: #134e4a; border-top: 2px solid var(--teal-border); }
+    tfoot td { background: #f8fafc; font-weight: 700; padding: 11px 12px; border-top: 2px solid var(--border-strong); }
+
+    .text-right { text-align: right !important; }
+    .text-center { text-align: center !important; }
+    .text-emerald { color: var(--emerald); }
+    .text-rose { color: var(--rose); }
+    .text-teal { color: var(--teal); }
+    .text-indigo { color: var(--indigo); }
+    .text-muted { color: var(--text-muted); }
+    .bg-auto { background: #f8fafc; }
+    .nowrap { white-space: nowrap; }
+    .fw-bold { font-weight: 700; }
+    .fw-semi { font-weight: 600; }
+
+    /* Fund Badges */
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-breakfast { background: #fef3c7; color: #92400e; }
+    .badge-edu { background: #ccfbf1; color: #115e59; }
+    .badge-school { background: #e0e7ff; color: #3730a3; }
+    .badge-pta { background: #e0f2fe; color: #075985; }
+    .badge-fun { background: #fce7f3; color: #9d174d; }
+    .badge-default { background: #f1f5f9; color: #334155; }
+
+    /* Status Select */
+    .status-select { padding: 4px 8px; font-size: 12px; font-weight: 600; border-radius: 6px; width: auto; min-width: 95px; }
+    .status-pending { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
+    .status-done { background: var(--emerald-soft); border-color: #6ee7b7; color: #065f46; }
+    .status-void { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (min-width: 1024px) { .charts-grid { grid-template-columns: 2fr 1fr; } }
+    .chart-box { position: relative; min-height: 270px; width: 100%; }
+    .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--text-sub); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Sign-off */
+    .signoff-3 {
+      padding: 22px 24px; border-top: 1px solid var(--border); background: #fafbfc;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 14px; color: var(--text-sub);
+    }
+    .signoff-2 {
+      margin-top: 28px; padding-top: 14px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; font-size: 14px; font-weight: 600; color: var(--text);
+    }
+
+    /* Petty Cash Paper */
+    .paper-sheet { max-width: 900px; margin: 0 auto; padding: 28px; }
+    .paper-title { text-align: center; margin-bottom: 20px; }
+    .paper-title h2 { margin: 0; font-size: 20px; font-weight: 700; }
+    .paper-title h3 { margin: 4px 0 0; font-size: 17px; font-weight: 600; color: var(--text-sub); }
+    .paper-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; font-size: 13.5px;
+    }
+    .inline-num { width: 64px !important; text-align: center; padding: 4px 6px !important; display: inline-block; }
+    .inline-num-sm { width: 52px !important; text-align: center; padding: 4px 6px !important; display: inline-block; }
+    .inline-vno { width: 145px !important; padding: 4px 8px !important; display: inline-block; }
+
+    /* Rules Alert & Export Cards */
+    .alert-amber {
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+      border-radius: var(--radius); padding: 14px 16px;
+      display: flex; align-items: flex-start; gap: 10px; color: #78350f;
+    }
+    .alert-teal {
+      background: var(--teal-soft); border: 1px solid var(--teal-border);
+      border-radius: var(--radius); padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: #134e4a; font-size: 13px;
+    }
+    .export-grid {
+      display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 12px;
+    }
+    @media (min-width: 640px) { .export-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .export-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .export-card {
+      display: flex; align-items: center; gap: 12px; padding: 14px;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      background: #fff; cursor: pointer; text-align: left; font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .export-card:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .export-icon {
+      width: 38px; height: 38px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .export-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .export-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 14px; box-shadow: 0 20px 30px rgba(15, 23, 42, 0.2);
+      width: 100%; max-width: 440px; overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .modal-body { padding: 18px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); margin-top: 14px; }
+    .opening-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .opening-row input { width: 150px; text-align: right; }
+
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 60;
+      display: flex; align-items: center; gap: 8px;
+      padding: 11px 16px; border-radius: 10px;
+      background: #0f172a; color: #fff; font-size: 13.5px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      main { padding: 0 !important; max-width: none !important; }
+      .card, .kpi-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .kpi-card-highlight { background: #f0fdfa !important; color: #0f172a !important; }
+      .kpi-card-highlight .kpi-top, .kpi-card-highlight .kpi-sub { color: #334155 !important; }
+      table { font-size: 11px !important; }
+      th, td { padding: 5px 7px !important; }
+      footer.app-footer { border-top: 1px solid #cbd5e1; margin-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="no-print">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+          </div>
+          <div>
+            <h1>菁桐國小家長會 116年度帳務系統 <span class="offline-pill">離線單檔版</span></h1>
+            <p>新北市平溪區菁桐國民小學家長會｜116年度新帳冊・朱禮群製作</p>
+          </div>
+        </div>
+        <button id="btn-mobile-menu" type="button" class="mobile-menu-btn" aria-label="切換選單">
+          <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav id="main-nav" class="mobile-hidden" aria-label="主要功能">
+        <button type="button" data-tab="tab-summary" class="nav-btn active">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>01 財務總表</span>
+        </button>
+        <button type="button" data-tab="tab-ledger" class="nav-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>02 快速記帳總帳</span>
+        </button>
+        <button type="button" data-tab="tab-vouchers" class="nav-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>04 出納請款彙整</span>
+        </button>
+        <button type="button" data-tab="tab-pettycash" class="nav-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          <span>05 零用金請款單</span>
+        </button>
+        <button type="button" data-tab="tab-rules" class="nav-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>03 歸類與備份</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- ==================== TAB 1: 01 財務總表 ==================== -->
+    <section id="tab-summary" class="tab-panel active">
+      <div class="stack">
+        <div class="section-head">
+          <div>
+            <h2>116年度 財務報表總表</h2>
+            <p>本表前期餘額已預設承接前期結存（$1,189,475），可隨時微調；116年度收入、支出、餘額及筆數皆由【收支明細總帳】即時彙算。</p>
+          </div>
+          <div class="btn-group no-print">
+            <button id="btn-quick-goto-ledger" type="button" class="btn btn-primary">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              <span>新增 116年度記帳</span>
+            </button>
+            <button id="btn-edit-opening" type="button" class="btn btn-outline">設定前期餘額</button>
+            <button id="btn-print-summary" type="button" class="btn btn-outline">列印總表</button>
+          </div>
+        </div>
+
+        <!-- New Year Carry-Forward Notice -->
+        <div class="alert-teal no-print">
+          <span><strong>116年度開帳提示：</strong>五大基金「前期餘額」已預設帶入前期結餘，若 115年底結算金額有更新，請點右上角「設定前期餘額」調整後即可開始記帳。</span>
+          <button id="btn-banner-opening" type="button" class="btn btn-outline btn-xs">調整結轉金額</button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span>前期結存總額 (含歡樂基金)</span>
+              <span class="kpi-pill">115年度結轉</span>
+            </div>
+            <div id="kpi-opening" class="kpi-val tabular-nums">$0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top text-emerald">
+              <span>116年度 總收入</span>
+              <span>▲</span>
+            </div>
+            <div id="kpi-income" class="kpi-val text-emerald tabular-nums">$0</div>
+            <div id="kpi-income-sub" class="kpi-sub">由 116年度收支明細自動加總</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top text-rose">
+              <span>116年度 總支出</span>
+              <span>▼</span>
+            </div>
+            <div id="kpi-expense" class="kpi-val text-rose tabular-nums">$0</div>
+            <div id="kpi-expense-sub" class="kpi-sub">由 116年度收支明細自動加總</div>
+          </div>
+          <div class="kpi-card kpi-card-highlight">
+            <div class="kpi-top">
+              <span>目前全會總餘額</span>
+              <span>NT$</span>
+            </div>
+            <div id="kpi-balance" class="kpi-val tabular-nums">$0</div>
+            <div id="kpi-count" class="kpi-sub">前期結存 + 收入 - 支出</div>
+          </div>
+        </div>
+
+        <!-- Summary Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3>116年度 各專款基金收支結餘表</h3>
+            <span class="text-muted" style="font-size:12px;">單位：新台幣（元）</span>
+          </div>
+          <div class="table-wrap-flush">
+            <table>
+              <thead>
+                <tr>
+                  <th>基金別 (子目)</th>
+                  <th class="text-right">前期餘額</th>
+                  <th class="text-right">本期收入</th>
+                  <th class="text-right">本期支出</th>
+                  <th class="text-right">本期餘額</th>
+                  <th class="text-center">收支筆數</th>
+                  <th class="text-center">附件</th>
+                  <th>備註說明</th>
+                </tr>
+              </thead>
+              <tbody id="summary-table-body"></tbody>
+            </table>
+          </div>
+          <div class="signoff-3">
+            <div>財務：________________</div>
+            <div>家長會長：________________</div>
+            <div>校長：________________</div>
+          </div>
+        </div>
+
+        <!-- Built-in Offline SVG Charts -->
+        <div class="charts-grid no-print">
+          <div class="card card-pad">
+            <h3 style="margin:0 0 12px; font-size:14.5px;">各基金前期餘額、收支與本期餘額比較</h3>
+            <div id="chart-fund-bar" class="chart-box"></div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1"></span>前期餘額</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>本期收入</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#f43f5e"></span>本期支出</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#0f766e"></span>本期餘額</span>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <h3 style="margin:0 0 12px; font-size:14.5px;">目前全會餘額佔比</h3>
+            <div id="chart-fund-donut" class="chart-box"></div>
+            <div id="svg-donut-legend" class="chart-legend"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 02 快速記帳與收支總帳 ==================== -->
+    <section id="tab-ledger" class="tab-panel">
+      <div class="stack">
+        <!-- Quick Entry Form -->
+        <div class="card card-teal no-print">
+          <div class="card-header card-header-teal">
+            <h2 id="ledger-form-title">116年度 快速記帳（選單選擇 + 填空自動計算）</h2>
+            <button id="btn-ledger-cancel-edit" type="button" class="btn btn-outline btn-xs hidden">取消編輯，改回新增模式</button>
+          </div>
+          <form id="ledger-form" class="card-pad stack-sm">
+            <input type="hidden" id="ledger-edit-id" value="" />
+            <div class="form-grid-4">
+              <div>
+                <label for="ledger-date" class="field-label">日期（民國年 116.MM.DD）*</label>
+                <div class="input-row">
+                  <input id="ledger-date" type="text" required placeholder="例如 116.01.15" class="tabular-nums" />
+                  <input id="ledger-date-picker" type="date" title="從西曆日曆選取並自動轉為民國年" class="date-helper" />
+                </div>
+              </div>
+              <div>
+                <label for="ledger-fund" class="field-label">基金別（下拉選單）*</label>
+                <select id="ledger-fund" required>
+                  <option value="早餐費">早餐費</option>
+                  <option value="教育基金">教育基金</option>
+                  <option value="校務基金">校務基金</option>
+                  <option value="家長會費">家長會費</option>
+                  <option value="歡樂基金">歡樂基金</option>
+                </select>
+                <p id="ledger-fund-hint" class="field-hint"></p>
+              </div>
+              <div>
+                <label for="ledger-type" class="field-label">收支類型（下拉選單）*</label>
+                <select id="ledger-type" required>
+                  <option value="expense">支出（扣款）</option>
+                  <option value="income">收入（入款）</option>
+                </select>
+              </div>
+              <div>
+                <label for="ledger-amount" class="field-label">金額（新台幣元）*</label>
+                <input id="ledger-amount" type="number" min="1" step="1" required placeholder="請輸入正整數金額" class="tabular-nums" />
+              </div>
+            </div>
+
+            <div class="form-grid-4">
+              <div>
+                <label for="ledger-preset" class="field-label">常用項目快選（可選）</label>
+                <select id="ledger-preset" style="background:#f8fafc;">
+                  <option value="">-- 選擇常用項目自動填入 --</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label for="ledger-desc" class="field-label">項目說明（填空）*</label>
+                <input id="ledger-desc" type="text" required placeholder="請輸入收支摘要，例如：116年1月份家長會師資補助" />
+              </div>
+              <div>
+                <label for="ledger-voucher" class="field-label">請款單號（選填）</label>
+                <input id="ledger-voucher" type="text" list="voucher-no-list" placeholder="例如 NO.1160115" />
+                <datalist id="voucher-no-list"></datalist>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; flex:1; min-width:240px;">
+                <input id="ledger-note" type="text" placeholder="備註（選填）" style="max-width:240px; padding:6px 10px; font-size:12.5px;" />
+                <div id="ledger-live-preview" class="preview-chip tabular-nums">即時試算：請輸入金額</div>
+              </div>
+              <div class="btn-group">
+                <button id="btn-ledger-reset" type="button" class="btn btn-outline">清除重填</button>
+                <button id="btn-ledger-submit" type="submit" class="btn btn-primary">
+                  <span id="ledger-submit-text">新增入帳並重算</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filter & Ledger Table -->
+        <div class="card card-pad stack-sm">
+          <div class="form-grid-6 no-print">
+            <div>
+              <label for="filter-ledger-month" class="field-label">篩選月份</label>
+              <select id="filter-ledger-month">
+                <option value="ALL">全部月份</option>
+                <option value="01">1 月</option>
+                <option value="02">2 月</option>
+                <option value="03">3 月</option>
+                <option value="04">4 月</option>
+                <option value="05">5 月</option>
+                <option value="06">6 月</option>
+                <option value="07">7 月</option>
+                <option value="08">8 月</option>
+                <option value="09">9 月</option>
+                <option value="10">10 月</option>
+                <option value="11">11 月</option>
+                <option value="12">12 月</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-ledger-fund" class="field-label">篩選基金別</label>
+              <select id="filter-ledger-fund">
+                <option value="ALL">全部五大基金</option>
+                <option value="早餐費">早餐費</option>
+                <option value="教育基金">教育基金</option>
+                <option value="校務基金">校務基金</option>
+                <option value="家長會費">家長會費</option>
+                <option value="歡樂基金">歡樂基金</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-ledger-type" class="field-label">篩選收支</label>
+              <select id="filter-ledger-type">
+                <option value="ALL">全部收支</option>
+                <option value="income">僅看收入</option>
+                <option value="expense">僅看支出</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-ledger-search" class="field-label">關鍵字搜尋</label>
+              <input id="filter-ledger-search" type="search" placeholder="日期／說明／單號..." />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button id="btn-ledger-sort" type="button" class="btn btn-soft" style="width:100%;" title="依日期由舊到新排序並重算累計餘額">依日期排序</button>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:6px;">
+              <button id="btn-ledger-clear-filter" type="button" class="btn btn-outline" style="flex:1;">重設</button>
+              <button id="btn-print-ledger" type="button" class="btn btn-outline" title="列印目前篩選明細">列印</button>
+            </div>
+          </div>
+
+          <div class="subtotal-strip">
+            <div class="fw-semi">目前篩選統計：<span id="ledger-stat-count" class="text-teal fw-bold tabular-nums">0</span> 筆</div>
+            <div class="subtotal-items tabular-nums">
+              <span>收入合計：<strong id="ledger-stat-income" class="text-emerald">$0</strong></span>
+              <span>支出合計：<strong id="ledger-stat-expense" class="text-rose">$0</strong></span>
+              <span>淨額合計：<strong id="ledger-stat-net">$0</strong></span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="text-center">序號</th>
+                  <th>日期</th>
+                  <th>基金別</th>
+                  <th style="min-width:200px;">項目說明</th>
+                  <th class="text-right">收入</th>
+                  <th class="text-right">支出</th>
+                  <th class="text-right bg-auto">基金累計餘額</th>
+                  <th>請款單號</th>
+                  <th>備註</th>
+                  <th class="text-center no-print">操作</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 04 出納請款彙整 ==================== -->
+    <section id="tab-vouchers" class="tab-panel">
+      <div class="stack">
+        <div class="card card-indigo no-print">
+          <div class="card-header card-header-indigo">
+            <h2>116年度 出納請款明細（待入帳項目可單筆或批次轉入總帳）</h2>
+            <button id="btn-post-all-pending" type="button" class="btn btn-primary btn-xs">將所有待入帳一鍵轉入總帳</button>
+          </div>
+          <form id="voucher-form" class="card-pad stack-sm">
+            <div class="form-grid-4">
+              <div>
+                <label for="v-no" class="field-label">請款單號 *</label>
+                <input id="v-no" type="text" required list="voucher-no-list" placeholder="例如 NO.1160115" class="tabular-nums" />
+              </div>
+              <div>
+                <label for="v-date" class="field-label">請款日期（民國年）*</label>
+                <input id="v-date" type="text" required placeholder="例如 116.01.15" class="tabular-nums" />
+              </div>
+              <div>
+                <label for="v-fund" class="field-label">建議基金別 *</label>
+                <select id="v-fund" required>
+                  <option value="早餐費">早餐費</option>
+                  <option value="教育基金">教育基金</option>
+                  <option value="校務基金">校務基金</option>
+                  <option value="家長會費">家長會費</option>
+                  <option value="歡樂基金">歡樂基金</option>
+                </select>
+              </div>
+              <div>
+                <label for="v-status" class="field-label">入帳狀態 *</label>
+                <select id="v-status" required>
+                  <option value="待入帳">待入帳</option>
+                  <option value="已入帳">已入帳</option>
+                  <option value="已作廢">已作廢</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid-4">
+              <div class="col-span-2">
+                <label for="v-desc" class="field-label">科目說明 *</label>
+                <input id="v-desc" type="text" required placeholder="請輸入請款科目內容" />
+              </div>
+              <div>
+                <label for="v-kind" class="field-label">收付別 *</label>
+                <select id="v-kind">
+                  <option value="payable">應付金額（支出請款）</option>
+                  <option value="receivable">應收金額（繳回入款）</option>
+                </select>
+              </div>
+              <div>
+                <label for="v-amount" class="field-label">金額（元）*</label>
+                <input id="v-amount" type="number" min="1" step="1" required placeholder="請輸入正整數" class="tabular-nums" />
+              </div>
+            </div>
+            <div class="form-footer">
+              <input id="v-note" type="text" placeholder="備註（選填）" style="max-width:360px; padding:6px 10px; font-size:12.5px;" />
+              <button type="submit" class="btn btn-indigo">新增請款明細</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-pad stack-sm">
+          <div class="form-grid-5 no-print">
+            <div>
+              <label for="filter-v-no" class="field-label">請款單號</label>
+              <select id="filter-v-no"><option value="ALL">全部請款單號</option></select>
+            </div>
+            <div>
+              <label for="filter-v-fund" class="field-label">建議基金別</label>
+              <select id="filter-v-fund">
+                <option value="ALL">全部基金</option>
+                <option value="早餐費">早餐費</option>
+                <option value="教育基金">教育基金</option>
+                <option value="校務基金">校務基金</option>
+                <option value="家長會費">家長會費</option>
+                <option value="歡樂基金">歡樂基金</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-v-status" class="field-label">入帳狀態</label>
+              <select id="filter-v-status">
+                <option value="ALL">全部狀態</option>
+                <option value="待入帳">待入帳</option>
+                <option value="已入帳">已入帳</option>
+                <option value="已作廢">已作廢</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-v-search" class="field-label">關鍵字搜尋</label>
+              <input id="filter-v-search" type="search" placeholder="科目或備註..." />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button id="btn-v-clear-filter" type="button" class="btn btn-outline" style="width:100%;">重設篩選</button>
+            </div>
+          </div>
+
+          <div class="subtotal-strip">
+            <div class="fw-semi">篩選請款明細：<span id="v-stat-count" class="text-indigo fw-bold tabular-nums">0</span> 筆</div>
+            <div class="subtotal-items tabular-nums">
+              <span>應收合計：<strong id="v-stat-rec" class="text-emerald">$0</strong></span>
+              <span>應付合計：<strong id="v-stat-pay" class="text-rose">$0</strong></span>
+              <span>差額合計：<strong id="v-stat-diff">$0</strong> <span class="text-muted" style="font-size:12px;">（負數表淨應付）</span></span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="text-center">序號</th>
+                  <th>請款單號</th>
+                  <th>請款日期</th>
+                  <th>建議基金別</th>
+                  <th style="min-width:200px;">科目說明</th>
+                  <th class="text-right">應收金額</th>
+                  <th class="text-right">應付金額</th>
+                  <th class="text-right bg-auto">差額</th>
+                  <th>入帳狀態</th>
+                  <th>備註</th>
+                  <th class="text-center no-print">操作</th>
+                </tr>
+              </thead>
+              <tbody id="voucher-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 05 零用金請款單製作 ==================== -->
+    <section id="tab-pettycash" class="tab-panel">
+      <div class="stack">
+        <div class="card card-pad no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div class="btn-group">
+            <label for="pc-load-batch" style="font-size:12.5px; font-weight:600; color:var(--text-sub);">載入已存請款單：</label>
+            <select id="pc-load-batch" style="width:auto; min-width:180px;">
+              <option value="">-- 建立空白新請款單 --</option>
+            </select>
+            <button id="btn-pc-add-row" type="button" class="btn btn-soft">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>新增一列</span>
+            </button>
+            <button id="btn-pc-clear" type="button" class="btn btn-outline">清空重填</button>
+          </div>
+          <div class="btn-group">
+            <button id="btn-pc-save-vouchers" type="button" class="btn btn-primary">存入「出納請款彙整」</button>
+            <button id="btn-pc-print" type="button" class="btn btn-outline">列印簽核單</button>
+          </div>
+        </div>
+
+        <div class="card paper-sheet">
+          <div class="paper-title">
+            <h2>新北市平溪區菁桐國民小學</h2>
+            <h3>116年度 家長會零用金請款清單</h3>
+          </div>
+          <div class="paper-meta">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="fw-semi">請款日期：中華民國</span>
+              <input id="pc-roc-year" type="number" class="inline-num tabular-nums" value="116" />
+              <span>年</span>
+              <input id="pc-roc-month" type="number" min="1" max="12" class="inline-num-sm tabular-nums" value="1" />
+              <span>月</span>
+              <input id="pc-roc-day" type="number" min="1" max="31" class="inline-num-sm tabular-nums" value="1" />
+              <span>日</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <label for="pc-voucher-no" class="fw-semi">請款單號：</label>
+              <input id="pc-voucher-no" type="text" class="inline-vno tabular-nums" value="NO.1160101" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>科　　目</th>
+                  <th class="no-print" style="width:125px;">建議基金別</th>
+                  <th class="text-right" style="width:125px;">應收金額</th>
+                  <th class="text-right" style="width:125px;">應付金額</th>
+                  <th class="text-right bg-auto" style="width:125px;">差額 [Auto]</th>
+                  <th class="no-print" style="width:40px;"></th>
+                </tr>
+              </thead>
+              <tbody id="pc-table-body"></tbody>
+              <tfoot class="tabular-nums">
+                <tr>
+                  <td class="text-center">合　計</td>
+                  <td class="no-print"></td>
+                  <td id="pc-total-rec" class="text-right text-emerald">$0</td>
+                  <td id="pc-total-pay" class="text-right text-rose">$0</td>
+                  <td id="pc-total-diff" class="text-right">$0</td>
+                  <td class="no-print"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="signoff-2">
+            <div>出　納：____________________</div>
+            <div>會　長：____________________</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 03 歸類規範與資料備份 ==================== -->
+    <section id="tab-rules" class="tab-panel">
+      <div class="stack">
+        <div class="alert-amber">
+          <div style="font-size:18px; line-height:1;">⚠</div>
+          <div>
+            <div class="fw-bold">查帳規範（專款專用原則）</div>
+            <div style="margin-top:2px; font-size:13.5px;">捐助者對於捐款目的明確，且每學期教育局皆會查帳，因此必需專款專用，僅用於學校之各項支出；歡樂基金由家長自行募款支應。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>收支項目歸類說明（對應原表 03）</h2>
+          </div>
+          <div class="table-wrap-flush">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:90px;">帳別</th>
+                  <th style="width:120px;">基金項目</th>
+                  <th>收入來源</th>
+                  <th>支出用途</th>
+                </tr>
+              </thead>
+              <tbody id="rules-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-pad stack-sm">
+          <div>
+            <h3 style="margin:0; font-size:15.5px;">116年度 資料匯出與備份還原（完全離線運作）</h3>
+            <p class="text-muted" style="margin:4px 0 0; font-size:12.5px;">本系統資料獨立儲存於 116年度帳冊空間，不會影響 114年度資料。所有異動皆自動暫存於此瀏覽器；若需換電腦操作或交接帳冊，請使用下方匯出功能。</p>
+          </div>
+          <div class="export-grid">
+            <button id="btn-export-ledger-csv" type="button" class="export-card">
+              <div class="export-icon" style="background:#ccfbf1; color:#0f766e;">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </div>
+              <div>
+                <div class="export-title">匯出 116年度收支總帳 CSV</div>
+                <div class="export-sub">Excel 可直接開啟</div>
+              </div>
+            </button>
+            <button id="btn-export-vouchers-csv" type="button" class="export-card">
+              <div class="export-icon" style="background:#e0e7ff; color:#4338ca;">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </div>
+              <div>
+                <div class="export-title">匯出 116年度請款彙整 CSV</div>
+                <div class="export-sub">含應收／應付／狀態</div>
+              </div>
+            </button>
+            <button id="btn-export-json" type="button" class="export-card">
+              <div class="export-icon" style="background:#d1fae5; color:#047857;">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </div>
+              <div>
+                <div class="export-title">下載完整備份 JSON</div>
+                <div class="export-sub">保存全部帳目與設定</div>
+              </div>
+            </button>
+            <label class="export-card">
+              <div class="export-icon" style="background:#fef3c7; color:#b45309;">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div>
+                <div class="export-title">匯入備份檔 JSON</div>
+                <div class="export-sub">還原先前備份資料</div>
+              </div>
+              <input id="input-import-json" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <span id="storage-status" class="text-muted" style="font-size:12px;">自動儲存狀態：已啟用（116年度獨立離線帳冊）</span>
+            <button id="btn-reset-all" type="button" class="btn btn-danger-outline">重設為 116年度初始開帳狀態</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    新北市平溪區菁桐國民小學家長會 116年度帳務管理系統（離線單檔版）｜朱禮群製作
+  </footer>
+
+  <!-- Modal: Edit Opening Balances -->
+  <div id="modal-opening" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>設定 116年度各基金前期結轉餘額</h3>
+        <button id="btn-close-opening" type="button" class="btn btn-soft btn-xs">✕</button>
+      </div>
+      <form id="form-opening" class="modal-body">
+        <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-muted);">預設值已帶入前期結餘，若 115年底結算有變動可直接修改金額：</p>
+        <div id="opening-inputs"></div>
+        <div class="modal-foot">
+          <button id="btn-cancel-opening" type="button" class="btn btn-outline">取消</button>
+          <button type="submit" class="btn btn-primary">儲存並重算</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Generic Confirmation -->
+  <div id="modal-confirm" class="modal-backdrop hidden no-print">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 id="confirm-title">確認操作</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="margin:0; color:var(--text-sub); font-size:13.5px;"></p>
+        <div class="modal-foot">
+          <button id="btn-confirm-cancel" type="button" class="btn btn-outline">取消</button>
+          <button id="btn-confirm-ok" type="button" class="btn btn-danger">確定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden no-print">
+    <span style="color:#34d399;">✓</span>
+    <span id="toast-text">已完成</span>
+  </div>
+
+  <script>
+    const INITIAL_DATA = {
+      funds: [
+        { name: '早餐費', opening: 48209, attachment: '附件一', note: '教職員早餐收入、廚工薪資及食材瓦斯' },
+        { name: '教育基金', opening: 964712, attachment: '附件二', note: '明德/延平扶輪社及各界捐贈、師資補助' },
+        { name: '校務基金', opening: 121251, attachment: '附件三', note: '校慶/畢典捐款及學校各項活動補助' },
+        { name: '家長會費', opening: 49043, attachment: '附件四', note: '家長會費、利息收入及畢業生禮物' },
+        { name: '歡樂基金', opening: 6260, attachment: '附件五', note: '家長自行募款及康樂活動' }
+      ],
+      ledger: [],
+      vouchers: [],
+      categories: [
+        { book: '現金帳', fund: '家長會費', incomeSource: '每學期家長繳交之會費、利息收入', expensePurpose: '畢業生禮物、會務行政（職章、印鑑更換等）' },
+        { book: '現金帳', fund: '早餐費', incomeSource: '教育局補助、幸福晨飽、教職員早餐費、各界捐助', expensePurpose: '早餐食材／瓦斯、早餐廚工薪資及勞健保補貼' },
+        { book: '現金帳', fund: '教育基金', incomeSource: '明德扶輪社、延平扶輪社、各界捐助', expensePurpose: '教育局補貼課外老師鐘點費不足時補貼、弦樂／社團師資補助' },
+        { book: '現金帳', fund: '校務基金', incomeSource: '60屆校友捐助、各項活動校友及各界捐助', expensePurpose: '學校向家長會提出申請補助、經家長會同意捐助支持學校使用' },
+        { book: '現金帳', fund: '歡樂基金', incomeSource: '家長自行募款', expensePurpose: '包含家長參與之各項康樂活動（聖誕晚會／月聚餐／謝師宴等）' }
+      ]
+    };
+
+    const STORAGE_KEY = 'jingtong_pta_116_accounting_v1';
+
+    const FUND_STYLE = {
+      '早餐費': { cls: 'badge-breakfast', hex: '#d97706' },
+      '教育基金': { cls: 'badge-edu', hex: '#0f766e' },
+      '校務基金': { cls: 'badge-school', hex: '#4f46e5' },
+      '家長會費': { cls: 'badge-pta', hex: '#0284c7' },
+      '歡樂基金': { cls: 'badge-fun', hex: '#db2777' }
+    };
+
+    const PRESET_ITEMS = {
+      '早餐費': [
+        '116年教職員早餐收入',
+        '廚工月份薪資',
+        '廚工勞健保補貼',
+        '116年月份學生早餐費',
+        '廚工年終獎金',
+        '廚工體檢費用'
+      ],
+      '教育基金': [
+        '116年月份家長會師資補助',
+        '弦樂暑訓／寒訓師資補助',
+        '家長會師資比賽加練補助',
+        '明德扶輪社捐助弦樂團經費',
+        '延平扶輪社STEAM鐘點費',
+        '116年代導師資補助費用'
+      ],
+      '校務基金': [
+        '校慶捐款',
+        '畢業典禮捐款',
+        '校外教學車資補助',
+        '活動餐盒／外燴餐費',
+        '畢業旅行隨行教師差旅費補助',
+        '校慶紀念品義賣'
+      ],
+      '家長會費': [
+        '116年度家長會費收入',
+        '利息收入',
+        '116年度畢業典禮家長會長獎',
+        '家長會會長職章／印鑑更換'
+      ],
+      '歡樂基金': [
+        '聖誕晚會家長捐款',
+        '家長會康樂活動／聚餐費',
+        '謝師宴經費'
+      ]
+    };
+
+    let state = {
+      funds: [],
+      ledger: [],
+      categories: [],
+      vouchers: [],
+      pettyCashRows: []
+    };
+
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    function cloneInitialData() {
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function loadState() {
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {
+        document.getElementById('storage-status').textContent = '自動儲存狀態：僅本次瀏覽器分頁有效（無本機儲存權限）';
+      }
+      const base = cloneInitialData();
+      if (saved && Array.isArray(saved.funds) && Array.isArray(saved.ledger) && Array.isArray(saved.vouchers)) {
+        state.funds = saved.funds;
+        state.ledger = saved.ledger;
+        state.vouchers = saved.vouchers;
+        state.categories = saved.categories || base.categories;
+      } else {
+        state.funds = base.funds;
+        state.ledger = base.ledger;
+        state.vouchers = base.vouchers;
+        state.categories = base.categories;
+      }
+      if (!state.pettyCashRows || !state.pettyCashRows.length) {
+        state.pettyCashRows = [
+          { desc: '', fund: '教育基金', receivable: '', payable: '' },
+          { desc: '', fund: '早餐費', receivable: '', payable: '' },
+          { desc: '', fund: '校務基金', receivable: '', payable: '' }
+        ];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          funds: state.funds,
+          ledger: state.ledger,
+          vouchers: state.vouchers,
+          categories: state.categories
+        }));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function fmtMoney(n) {
+      const val = Number(n) || 0;
+      const sign = val < 0 ? '-' : '';
+      return sign + '$' + Math.abs(Math.round(val)).toLocaleString('zh-TW');
+    }
+
+    function fmtNum(n) {
+      const val = Number(n) || 0;
+      if (!val) return '—';
+      return val.toLocaleString('zh-TW');
+    }
+
+    function getDefault116Date() {
+      const d = new Date();
+      const rocYear = d.getFullYear() - 1911;
+      if (rocYear === 116) {
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return { str: `116.${mm}.${dd}`, year: 116, month: d.getMonth() + 1, day: d.getDate(), no: `NO.116${mm}${dd}` };
+      }
+      return { str: '116.01.01', year: 116, month: 1, day: 1, no: 'NO.1160101' };
+    }
+
+    function adToRoc(adStr) {
+      if (!adStr || !adStr.includes('-')) return '';
+      const [y, m, d] = adStr.split('-');
+      return `${parseInt(y, 10) - 1911}.${m}.${d}`;
+    }
+
+    function extractMonth(rocDate) {
+      const parts = String(rocDate || '').trim().split(/[./-]/);
+      if (parts.length >= 2) return String(parts[1]).padStart(2, '0');
+      return '';
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openConfirm(title, msg, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = msg;
+      confirmCallback = onConfirm;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    function computeAccounting() {
+      const fundMap = {};
+      state.funds.forEach(f => {
+        fundMap[f.name] = {
+          ...f,
+          opening: Number(f.opening) || 0,
+          income: 0,
+          expense: 0,
+          balance: Number(f.opening) || 0,
+          count: 0
+        };
+      });
+
+      const running = {};
+      Object.keys(fundMap).forEach(k => { running[k] = fundMap[k].opening; });
+
+      const enrichedLedger = state.ledger.map((row, idx) => {
+        const inc = Number(row.income) || 0;
+        const exp = Number(row.expense) || 0;
+        if (fundMap[row.fund]) {
+          fundMap[row.fund].income += inc;
+          fundMap[row.fund].expense += exp;
+          fundMap[row.fund].count += 1;
+          running[row.fund] += inc - exp;
+          fundMap[row.fund].balance = running[row.fund];
+        }
+        return {
+          ...row,
+          seq: idx + 1,
+          runningBalance: running[row.fund] !== undefined ? running[row.fund] : 0
+        };
+      });
+
+      const fundList = state.funds.map(f => fundMap[f.name]);
+      const majorFunds = fundList.filter(f => f.name !== '歡樂基金');
+      const majorTotals = majorFunds.reduce((acc, f) => ({
+        opening: acc.opening + f.opening,
+        income: acc.income + f.income,
+        expense: acc.expense + f.expense,
+        balance: acc.balance + f.balance,
+        count: acc.count + f.count
+      }), { opening: 0, income: 0, expense: 0, balance: 0, count: 0 });
+
+      const grandTotals = fundList.reduce((acc, f) => ({
+        opening: acc.opening + f.opening,
+        income: acc.income + f.income,
+        expense: acc.expense + f.expense,
+        balance: acc.balance + f.balance,
+        count: acc.count + f.count
+      }), { opening: 0, income: 0, expense: 0, balance: 0, count: 0 });
+
+      return { fundMap, fundList, majorTotals, grandTotals, enrichedLedger };
+    }
+
+    function fundBadgeHtml(fundName) {
+      const s = FUND_STYLE[fundName] || { cls: 'badge-default' };
+      return `<span class="badge ${s.cls}">${escapeHtml(fundName)}</span>`;
+    }
+
+    function renderSvgBarChart(fundList) {
+      const container = document.getElementById('chart-fund-bar');
+      if (!container) return;
+      const W = 680, H = 260;
+      const padL = 74, padR = 16, padT = 16, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const allVals = [];
+      fundList.forEach(f => allVals.push(f.opening, f.income, f.expense, Math.max(0, f.balance)));
+      const maxVal = Math.max(10000, ...allVals);
+      const niceMax = Math.ceil(maxVal / 200000) * 200000;
+
+      const yScale = v => padT + plotH - (Math.max(0, v) / niceMax) * plotH;
+      let gridSvg = '';
+      for (let i = 0; i <= 5; i++) {
+        const val = (niceMax / 5) * i;
+        const y = yScale(val);
+        const label = val === 0 ? '$0' : '$' + Math.round(val / 10000) + '萬';
+        gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridSvg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${label}</text>`;
+      }
+
+      const groupW = plotW / Math.max(1, fundList.length);
+      const barW = Math.min(22, (groupW - 24) / 4);
+      const colors = ['#cbd5e1', '#10b981', '#f43f5e', '#0f766e'];
+      const seriesLabels = ['前期餘額', '本期收入', '本期支出', '本期餘額'];
+
+      let barsSvg = '';
+      fundList.forEach((f, gi) => {
+        const vals = [f.opening, f.income, f.expense, Math.max(0, f.balance)];
+        const groupCenter = padL + groupW * gi + groupW / 2;
+        const startX = groupCenter - (barW * 4 + 9) / 2;
+        vals.forEach((v, si) => {
+          const x = startX + si * (barW + 3);
+          const y = yScale(v);
+          const h = Math.max(1, padT + plotH - y);
+          barsSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${colors[si]}"><title>${escapeHtml(f.name)} ${seriesLabels[si]}：${fmtMoney(si === 3 ? f.balance : v)}</title></rect>`;
+        });
+        barsSvg += `<text x="${groupCenter.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">${escapeHtml(f.name)}</text>`;
+      });
+
+      container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:260px; display:block;" role="img" aria-label="各基金收支與餘額長條圖">${gridSvg}${barsSvg}</svg>`;
+    }
+
+    function renderSvgDonutChart(fundList) {
+      const container = document.getElementById('chart-fund-donut');
+      const legendEl = document.getElementById('svg-donut-legend');
+      if (!container || !legendEl) return;
+
+      const positives = fundList.map(f => ({ name: f.name, val: Math.max(0, f.balance), hex: (FUND_STYLE[f.name] || { hex: '#64748b' }).hex }));
+      const total = positives.reduce((s, d) => s + d.val, 0);
+      const size = 240, cx = 120, cy = 120, r = 82, strokeW = 30;
+      const circ = 2 * Math.PI * r;
+
+      let offset = 0;
+      let arcs = '';
+      if (total <= 0) {
+        arcs = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="${strokeW}"/>`;
+      } else {
+        positives.forEach(d => {
+          if (d.val <= 0) return;
+          const pct = d.val / total;
+          const segLen = pct * circ;
+          arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.hex}" stroke-width="${strokeW}" stroke-dasharray="${segLen.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${escapeHtml(d.name)}：${fmtMoney(d.val)} (${(pct * 100).toFixed(1)}%)</title></circle>`;
+          offset += segLen;
+        });
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${size} ${size}" style="width:100%; max-width:240px; height:240px; margin:0 auto; display:block;" role="img" aria-label="目前全會餘額佔比圖">
+          ${arcs}
+          <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="11" fill="#64748b">全會餘額合計</text>
+          <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">${fmtMoney(total)}</text>
+        </svg>`;
+
+      legendEl.innerHTML = positives.map(d => {
+        const pct = total > 0 ? ((d.val / total) * 100).toFixed(1) : '0.0';
+        return `<span class="legend-item"><span class="legend-dot" style="background:${d.hex}"></span>${escapeHtml(d.name)} ${pct}%</span>`;
+      }).join('');
+    }
+
+    function renderSummary() {
+      const { fundList, majorTotals, grandTotals } = computeAccounting();
+
+      document.getElementById('kpi-opening').textContent = fmtMoney(grandTotals.opening);
+      document.getElementById('kpi-income').textContent = fmtMoney(grandTotals.income);
+      document.getElementById('kpi-expense').textContent = fmtMoney(grandTotals.expense);
+      document.getElementById('kpi-balance').textContent = fmtMoney(grandTotals.balance);
+      document.getElementById('kpi-count').textContent = `116年度累計 ${grandTotals.count} 筆收支紀錄`;
+
+      const tbody = document.getElementById('summary-table-body');
+      let html = '';
+      fundList.forEach(f => {
+        const balClass = f.balance < 0 ? 'text-rose fw-bold' : 'fw-bold';
+        html += `
+          <tr data-jump-fund="${escapeHtml(f.name)}" class="clickable-row">
+            <td>${fundBadgeHtml(f.name)}</td>
+            <td class="text-right tabular-nums text-muted">${fmtMoney(f.opening)}</td>
+            <td class="text-right tabular-nums text-emerald fw-semi">${fmtMoney(f.income)}</td>
+            <td class="text-right tabular-nums text-rose fw-semi">${fmtMoney(f.expense)}</td>
+            <td class="text-right tabular-nums ${balClass}">${fmtMoney(f.balance)}</td>
+            <td class="text-center tabular-nums text-muted">${f.count}</td>
+            <td class="text-center text-muted" style="font-size:12px;">${escapeHtml(f.attachment || '—')}</td>
+            <td class="text-muted" style="font-size:12.5px;">${escapeHtml(f.note || '')}</td>
+          </tr>`;
+      });
+
+      html += `
+        <tr class="row-subtotal">
+          <td>四大專款小計 (不含歡樂基金)</td>
+          <td class="text-right tabular-nums">${fmtMoney(majorTotals.opening)}</td>
+          <td class="text-right tabular-nums text-emerald">${fmtMoney(majorTotals.income)}</td>
+          <td class="text-right tabular-nums text-rose">${fmtMoney(majorTotals.expense)}</td>
+          <td class="text-right tabular-nums">${fmtMoney(majorTotals.balance)}</td>
+          <td class="text-center tabular-nums">${majorTotals.count}</td>
+          <td class="text-center text-muted">—</td>
+          <td class="text-muted" style="font-size:12px; font-weight:400;">四大專款合計</td>
+        </tr>
+        <tr class="row-total">
+          <td>全會收支總計 (五大基金)</td>
+          <td class="text-right tabular-nums">${fmtMoney(grandTotals.opening)}</td>
+          <td class="text-right tabular-nums text-emerald">${fmtMoney(grandTotals.income)}</td>
+          <td class="text-right tabular-nums text-rose">${fmtMoney(grandTotals.expense)}</td>
+          <td class="text-right tabular-nums">${fmtMoney(grandTotals.balance)}</td>
+          <td class="text-center tabular-nums">${grandTotals.count}</td>
+          <td class="text-center">—</td>
+          <td style="font-size:12px; font-weight:400;">116年度五大基金總結餘</td>
+        </tr>`;
+      tbody.innerHTML = html;
+
+      renderSvgBarChart(fundList);
+      renderSvgDonutChart(fundList);
+    }
+
+    function updateLedgerPresetsAndPreview() {
+      const fund = document.getElementById('ledger-fund').value;
+      const type = document.getElementById('ledger-type').value;
+      const amt = Number(document.getElementById('ledger-amount').value) || 0;
+      const editId = document.getElementById('ledger-edit-id').value;
+
+      const { fundMap } = computeAccounting();
+      const fObj = fundMap[fund];
+      const cat = state.categories.find(c => c.fund === fund);
+      document.getElementById('ledger-fund-hint').textContent = cat ? `目前餘額 ${fmtMoney(fObj ? fObj.balance : 0)}｜${cat.expensePurpose}` : '';
+
+      const presetEl = document.getElementById('ledger-preset');
+      if (presetEl.dataset.boundFund !== fund) {
+        presetEl.dataset.boundFund = fund;
+        const items = PRESET_ITEMS[fund] || [];
+        presetEl.innerHTML = '<option value="">-- 選擇常用項目自動填入 --</option>' +
+          items.map(it => `<option value="${escapeHtml(it)}">${escapeHtml(it)}</option>`).join('');
+      }
+
+      const previewEl = document.getElementById('ledger-live-preview');
+      if (!fObj) {
+        previewEl.textContent = '即時試算：請選擇基金';
+        return;
+      }
+      let baseBal = fObj.balance;
+      if (editId) {
+        const old = state.ledger.find(r => String(r.id) === String(editId));
+        if (old && old.fund === fund) {
+          baseBal = baseBal - (Number(old.income) || 0) + (Number(old.expense) || 0);
+        }
+      }
+      const projected = type === 'income' ? baseBal + amt : baseBal - amt;
+      const actionWord = editId ? '修改後' : '入帳後';
+      if (amt > 0) {
+        previewEl.className = 'preview-chip tabular-nums ' + (projected < 0 ? 'warn' : 'ok');
+        previewEl.textContent = `即時試算：${actionWord}「${fund}」預估餘額 ${fmtMoney(projected)}` + (projected < 0 ? '（注意：餘額為負）' : '');
+      } else {
+        previewEl.className = 'preview-chip tabular-nums';
+        previewEl.textContent = `目前「${fund}」餘額：${fmtMoney(baseBal)}`;
+      }
+    }
+
+    function renderLedger() {
+      const { enrichedLedger } = computeAccounting();
+      const fMonth = document.getElementById('filter-ledger-month').value;
+      const fFund = document.getElementById('filter-ledger-fund').value;
+      const fType = document.getElementById('filter-ledger-type').value;
+      const fSearch = document.getElementById('filter-ledger-search').value.trim().toLowerCase();
+
+      const filtered = enrichedLedger.filter(r => {
+        if (fMonth !== 'ALL' && extractMonth(r.date) !== fMonth) return false;
+        if (fFund !== 'ALL' && r.fund !== fFund) return false;
+        if (fType === 'income' && !(r.income > 0)) return false;
+        if (fType === 'expense' && !(r.expense > 0)) return false;
+        if (fSearch) {
+          const hay = `${r.date} ${r.fund} ${r.desc} ${r.voucher} ${r.note}`.toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
+        return true;
+      });
+
+      const sumInc = filtered.reduce((s, r) => s + (Number(r.income) || 0), 0);
+      const sumExp = filtered.reduce((s, r) => s + (Number(r.expense) || 0), 0);
+      document.getElementById('ledger-stat-count').textContent = filtered.length;
+      document.getElementById('ledger-stat-income').textContent = fmtMoney(sumInc);
+      document.getElementById('ledger-stat-expense').textContent = fmtMoney(sumExp);
+      const net = sumInc - sumExp;
+      const netEl = document.getElementById('ledger-stat-net');
+      netEl.textContent = fmtMoney(net);
+      netEl.className = net >= 0 ? 'text-emerald' : 'text-rose';
+
+      const tbody = document.getElementById('ledger-table-body');
+      if (!filtered.length) {
+        const emptyMsg = state.ledger.length === 0
+          ? '116年度尚未有收支紀錄，請由上方表單選擇基金別與收支類型開始記帳。'
+          : '查無符合目前篩選條件的收支紀錄。';
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted" style="padding:32px;">${emptyMsg}</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(r => `
+          <tr>
+            <td class="text-center text-muted tabular-nums" style="font-size:12px;">${r.seq}</td>
+            <td class="tabular-nums nowrap" style="font-size:12.5px;">${escapeHtml(r.date)}</td>
+            <td class="nowrap">${fundBadgeHtml(r.fund)}</td>
+            <td>${escapeHtml(r.desc)}</td>
+            <td class="text-right tabular-nums text-emerald fw-semi">${fmtNum(r.income)}</td>
+            <td class="text-right tabular-nums text-rose fw-semi">${fmtNum(r.expense)}</td>
+            <td class="text-right tabular-nums fw-semi bg-auto ${r.runningBalance < 0 ? 'text-rose' : ''}">${fmtMoney(r.runningBalance)}</td>
+            <td class="tabular-nums nowrap text-muted" style="font-size:12px;">${escapeHtml(r.voucher || '—')}</td>
+            <td class="text-muted" style="font-size:12px;">${escapeHtml(r.note || '')}</td>
+            <td class="text-center nowrap no-print">
+              <button type="button" data-action="edit-ledger" data-id="${r.id}" class="btn btn-soft btn-xs" style="margin-right:4px;">編輯</button>
+              <button type="button" data-action="del-ledger" data-id="${r.id}" class="btn btn-danger-outline btn-xs">刪除</button>
+            </td>
+          </tr>`).join('');
+      }
+      updateLedgerPresetsAndPreview();
+    }
+
+    function populateVoucherDropdowns() {
+      const uniqueNos = [...new Set(state.vouchers.map(v => v.voucherNo).filter(Boolean))];
+      document.getElementById('voucher-no-list').innerHTML = uniqueNos.map(no => `<option value="${escapeHtml(no)}"></option>`).join('');
+
+      const sel = document.getElementById('filter-v-no');
+      const curVal = sel.value;
+      sel.innerHTML = '<option value="ALL">全部請款單號</option>' +
+        uniqueNos.map(no => `<option value="${escapeHtml(no)}">${escapeHtml(no)}</option>`).join('');
+      if (uniqueNos.includes(curVal)) sel.value = curVal;
+
+      const pcSel = document.getElementById('pc-load-batch');
+      const curPc = pcSel.value;
+      pcSel.innerHTML = '<option value="">-- 建立空白新請款單 --</option>' +
+        uniqueNos.map(no => `<option value="${escapeHtml(no)}">${escapeHtml(no)}</option>`).join('');
+      if (uniqueNos.includes(curPc)) pcSel.value = curPc;
+    }
+
+    function renderVouchers() {
+      populateVoucherDropdowns();
+      const fNo = document.getElementById('filter-v-no').value;
+      const fFund = document.getElementById('filter-v-fund').value;
+      const fStatus = document.getElementById('filter-v-status').value;
+      const fSearch = document.getElementById('filter-v-search').value.trim().toLowerCase();
+
+      const filtered = state.vouchers.filter(v => {
+        if (fNo !== 'ALL' && v.voucherNo !== fNo) return false;
+        if (fFund !== 'ALL' && v.fund !== fFund) return false;
+        if (fStatus !== 'ALL' && v.status !== fStatus) return false;
+        if (fSearch) {
+          const hay = `${v.voucherNo} ${v.date} ${v.fund} ${v.desc} ${v.note}`.toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
+        return true;
+      });
+
+      const activeForSum = filtered.filter(v => v.status !== '已作廢');
+      const sumRec = activeForSum.reduce((s, v) => s + (Number(v.receivable) || 0), 0);
+      const sumPay = activeForSum.reduce((s, v) => s + (Number(v.payable) || 0), 0);
+      const sumDiff = sumRec - sumPay;
+
+      document.getElementById('v-stat-count').textContent = filtered.length;
+      document.getElementById('v-stat-rec').textContent = fmtMoney(sumRec);
+      document.getElementById('v-stat-pay').textContent = fmtMoney(sumPay);
+      const diffEl = document.getElementById('v-stat-diff');
+      diffEl.textContent = fmtMoney(sumDiff);
+      diffEl.className = sumDiff >= 0 ? 'text-emerald' : 'text-rose';
+
+      const tbody = document.getElementById('voucher-table-body');
+      if (!filtered.length) {
+        const emptyMsg = state.vouchers.length === 0
+          ? '116年度尚未建立出納請款明細，可由上方表單新增或從「05 零用金請款單」批次存入。'
+          : '查無符合目前篩選條件的請款明細。';
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center text-muted" style="padding:32px;">${emptyMsg}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((v, idx) => {
+        const diff = (Number(v.receivable) || 0) - (Number(v.payable) || 0);
+        const statusCls = v.status === '待入帳' ? 'status-pending' : (v.status === '已入帳' ? 'status-done' : 'status-void');
+        const postBtn = v.status === '待入帳'
+          ? `<button type="button" data-action="post-voucher" data-id="${v.id}" class="btn btn-primary btn-xs" style="margin-right:4px;">轉入總帳</button>`
+          : '';
+        return `
+          <tr style="${v.status === '已作廢' ? 'opacity:0.55;' : ''}">
+            <td class="text-center text-muted tabular-nums" style="font-size:12px;">${idx + 1}</td>
+            <td class="text-indigo fw-semi tabular-nums nowrap" style="font-size:12.5px;">${escapeHtml(v.voucherNo)}</td>
+            <td class="text-muted tabular-nums nowrap" style="font-size:12.5px;">${escapeHtml(v.date)}</td>
+            <td class="nowrap">${fundBadgeHtml(v.fund)}</td>
+            <td>${escapeHtml(v.desc)}</td>
+            <td class="text-right tabular-nums text-emerald fw-semi">${fmtNum(v.receivable)}</td>
+            <td class="text-right tabular-nums text-rose fw-semi">${fmtNum(v.payable)}</td>
+            <td class="text-right tabular-nums fw-semi bg-auto ${diff < 0 ? 'text-rose' : 'text-emerald'}">${fmtMoney(diff)}</td>
+            <td>
+              <select data-action="change-v-status" data-id="${v.id}" class="status-select ${statusCls}">
+                <option value="待入帳" ${v.status === '待入帳' ? 'selected' : ''}>待入帳</option>
+                <option value="已入帳" ${v.status === '已入帳' ? 'selected' : ''}>已入帳</option>
+                <option value="已作廢" ${v.status === '已作廢' ? 'selected' : ''}>已作廢</option>
+              </select>
+            </td>
+            <td class="text-muted" style="font-size:12px;">${escapeHtml(v.note || '')}</td>
+            <td class="text-center nowrap no-print">
+              ${postBtn}
+              <button type="button" data-action="del-voucher" data-id="${v.id}" class="btn btn-danger-outline btn-xs">刪除</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderPettyCash() {
+      const tbody = document.getElementById('pc-table-body');
+      const funds = ['早餐費', '教育基金', '校務基金', '家長會費', '歡樂基金'];
+      tbody.innerHTML = state.pettyCashRows.map((row, idx) => {
+        const rec = Number(row.receivable) || 0;
+        const pay = Number(row.payable) || 0;
+        const diff = (row.desc || rec || pay) ? (rec - pay) : null;
+        return `
+          <tr>
+            <td style="padding:6px 8px;">
+              <input type="text" data-pc-idx="${idx}" data-pc-field="desc" value="${escapeHtml(row.desc)}" placeholder="請填寫科目說明" style="padding:6px 8px;" />
+            </td>
+            <td class="no-print" style="padding:6px 8px;">
+              <select data-pc-idx="${idx}" data-pc-field="fund" style="padding:6px 6px; font-size:12.5px;">
+                ${funds.map(f => `<option value="${f}" ${row.fund === f ? 'selected' : ''}>${f}</option>`).join('')}
+              </select>
+            </td>
+            <td style="padding:6px 8px;">
+              <input type="number" min="0" step="1" data-pc-idx="${idx}" data-pc-field="receivable" value="${row.receivable === '' ? '' : row.receivable}" placeholder="0" class="text-right tabular-nums" style="padding:6px 8px;" />
+            </td>
+            <td style="padding:6px 8px;">
+              <input type="number" min="0" step="1" data-pc-idx="${idx}" data-pc-field="payable" value="${row.payable === '' ? '' : row.payable}" placeholder="0" class="text-right tabular-nums" style="padding:6px 8px;" />
+            </td>
+            <td class="text-right tabular-nums fw-semi bg-auto ${diff !== null && diff < 0 ? 'text-rose' : ''}" data-pc-diff="${idx}">
+              ${diff === null ? '—' : fmtMoney(diff)}
+            </td>
+            <td class="text-center no-print" style="padding:4px;">
+              <button type="button" data-action="del-pc-row" data-idx="${idx}" class="btn btn-soft btn-xs" title="刪除此列">✕</button>
+            </td>
+          </tr>`;
+      }).join('');
+      updatePettyCashTotals();
+    }
+
+    function updatePettyCashTotals() {
+      let sumRec = 0, sumPay = 0;
+      state.pettyCashRows.forEach((row, idx) => {
+        const rec = Number(row.receivable) || 0;
+        const pay = Number(row.payable) || 0;
+        sumRec += rec;
+        sumPay += pay;
+        const diffCell = document.querySelector(`[data-pc-diff="${idx}"]`);
+        if (diffCell) {
+          const hasVal = Boolean(row.desc || rec || pay);
+          const diff = rec - pay;
+          diffCell.textContent = hasVal ? fmtMoney(diff) : '—';
+          diffCell.className = 'text-right tabular-nums fw-semi bg-auto' + (hasVal && diff < 0 ? ' text-rose' : '');
+        }
+      });
+      document.getElementById('pc-total-rec').textContent = fmtMoney(sumRec);
+      document.getElementById('pc-total-pay').textContent = fmtMoney(sumPay);
+      const diffEl = document.getElementById('pc-total-diff');
+      diffEl.textContent = fmtMoney(sumRec - sumPay);
+      diffEl.className = 'text-right ' + ((sumRec - sumPay) < 0 ? 'text-rose' : 'text-emerald');
+    }
+
+    function renderRules() {
+      document.getElementById('rules-table-body').innerHTML = state.categories.map(c => `
+        <tr>
+          <td class="fw-semi text-muted">${escapeHtml(c.book)}</td>
+          <td>${fundBadgeHtml(c.fund)}</td>
+          <td>${escapeHtml(c.incomeSource)}</td>
+          <td>${escapeHtml(c.expensePurpose)}</td>
+        </tr>`).join('');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderLedger();
+      renderVouchers();
+      renderPettyCash();
+      renderRules();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.getElementById('main-nav').classList.add('mobile-hidden');
+      if (tabId === 'tab-summary') renderSummary();
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function csvEscape(v) {
+      const s = String(v == null ? '' : v);
+      return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function resetLedgerForm() {
+      const def = getDefault116Date();
+      document.getElementById('ledger-edit-id').value = '';
+      document.getElementById('ledger-date').value = def.str;
+      document.getElementById('ledger-date-picker').value = '';
+      document.getElementById('ledger-type').value = 'expense';
+      document.getElementById('ledger-amount').value = '';
+      document.getElementById('ledger-preset').value = '';
+      document.getElementById('ledger-desc').value = '';
+      document.getElementById('ledger-voucher').value = '';
+      document.getElementById('ledger-note').value = '';
+      document.getElementById('ledger-form-title').textContent = '116年度 快速記帳（選單選擇 + 填空自動計算）';
+      document.getElementById('ledger-submit-text').textContent = '新增入帳並重算';
+      document.getElementById('btn-ledger-cancel-edit').classList.add('hidden');
+      updateLedgerPresetsAndPreview();
+    }
+
+    function openOpeningModal() {
+      document.getElementById('opening-inputs').innerHTML = state.funds.map((f, i) => `
+        <div class="opening-row">
+          <label for="open-f-${i}" class="fw-semi">${escapeHtml(f.name)}</label>
+          <input id="open-f-${i}" data-open-idx="${i}" type="number" step="1" value="${f.opening}" class="tabular-nums" />
+        </div>`).join('');
+      document.getElementById('modal-opening').classList.remove('hidden');
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        document.getElementById('main-nav').classList.toggle('mobile-hidden');
+      });
+
+      document.getElementById('btn-quick-goto-ledger').addEventListener('click', () => {
+        switchTab('tab-ledger');
+        document.getElementById('ledger-desc').focus();
+      });
+      document.getElementById('btn-print-summary').addEventListener('click', () => window.print());
+      document.getElementById('summary-table-body').addEventListener('click', e => {
+        const tr = e.target.closest('tr[data-jump-fund]');
+        if (!tr) return;
+        document.getElementById('filter-ledger-fund').value = tr.dataset.jumpFund;
+        renderLedger();
+        switchTab('tab-ledger');
+      });
+
+      const modalOpening = document.getElementById('modal-opening');
+      document.getElementById('btn-edit-opening').addEventListener('click', openOpeningModal);
+      document.getElementById('btn-banner-opening').addEventListener('click', openOpeningModal);
+      const closeOpening = () => modalOpening.classList.add('hidden');
+      document.getElementById('btn-close-opening').addEventListener('click', closeOpening);
+      document.getElementById('btn-cancel-opening').addEventListener('click', closeOpening);
+      document.getElementById('form-opening').addEventListener('submit', e => {
+        e.preventDefault();
+        document.querySelectorAll('#opening-inputs input[data-open-idx]').forEach(inp => {
+          state.funds[Number(inp.dataset.openIdx)].opening = Number(inp.value) || 0;
+        });
+        saveState();
+        renderAll();
+        closeOpening();
+        showToast('已更新 116年度前期餘額並重新計算全會報表');
+      });
+
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      document.getElementById('ledger-date-picker').addEventListener('change', e => {
+        const roc = adToRoc(e.target.value);
+        if (roc) document.getElementById('ledger-date').value = roc;
+      });
+      document.getElementById('ledger-fund').addEventListener('change', updateLedgerPresetsAndPreview);
+      document.getElementById('ledger-type').addEventListener('change', updateLedgerPresetsAndPreview);
+      document.getElementById('ledger-amount').addEventListener('input', updateLedgerPresetsAndPreview);
+      document.getElementById('ledger-preset').addEventListener('change', e => {
+        if (e.target.value) {
+          document.getElementById('ledger-desc').value = e.target.value;
+          if (e.target.value.includes('收入') || e.target.value.includes('捐款') || e.target.value.includes('捐助') || e.target.value.includes('義賣') || e.target.value.includes('鐘點費')) {
+            document.getElementById('ledger-type').value = 'income';
+          } else {
+            document.getElementById('ledger-type').value = 'expense';
+          }
+          updateLedgerPresetsAndPreview();
+        }
+      });
+      document.getElementById('btn-ledger-reset').addEventListener('click', resetLedgerForm);
+      document.getElementById('btn-ledger-cancel-edit').addEventListener('click', resetLedgerForm);
+
+      document.getElementById('ledger-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('ledger-edit-id').value;
+        const date = document.getElementById('ledger-date').value.trim();
+        const fund = document.getElementById('ledger-fund').value;
+        const type = document.getElementById('ledger-type').value;
+        const amount = Math.round(Number(document.getElementById('ledger-amount').value) || 0);
+        const desc = document.getElementById('ledger-desc').value.trim();
+        const voucher = document.getElementById('ledger-voucher').value.trim();
+        const note = document.getElementById('ledger-note').value.trim();
+
+        if (!date || !desc || amount <= 0) {
+          showToast('請填寫完整日期、項目說明與正整數金額');
+          return;
+        }
+        const record = {
+          id: editId ? Number(editId) : (state.ledger.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1),
+          date, fund, desc,
+          income: type === 'income' ? amount : 0,
+          expense: type === 'expense' ? amount : 0,
+          voucher, note
+        };
+        if (editId) {
+          const idx = state.ledger.findIndex(r => String(r.id) === String(editId));
+          if (idx >= 0) state.ledger[idx] = record;
+          showToast('已更新該筆收支並重新計算餘額');
+        } else {
+          state.ledger.push(record);
+          showToast(`已新增入帳：${fund} ${type === 'income' ? '+' : '-'}${fmtMoney(amount)}`);
+        }
+        saveState();
+        resetLedgerForm();
+        renderAll();
+      });
+
+      ['filter-ledger-month', 'filter-ledger-fund', 'filter-ledger-type'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderLedger);
+      });
+      document.getElementById('filter-ledger-search').addEventListener('input', renderLedger);
+      document.getElementById('btn-ledger-clear-filter').addEventListener('click', () => {
+        document.getElementById('filter-ledger-month').value = 'ALL';
+        document.getElementById('filter-ledger-fund').value = 'ALL';
+        document.getElementById('filter-ledger-type').value = 'ALL';
+        document.getElementById('filter-ledger-search').value = '';
+        renderLedger();
+      });
+      document.getElementById('btn-ledger-sort').addEventListener('click', () => {
+        if (state.ledger.length < 2) {
+          showToast('目前紀錄少於 2 筆，無需排序');
+          return;
+        }
+        state.ledger.sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''), 'zh-Hant'));
+        saveState();
+        renderAll();
+        showToast('已依日期由舊到新排序並重算各基金累計餘額');
+      });
+      document.getElementById('btn-print-ledger').addEventListener('click', () => window.print());
+
+      document.getElementById('ledger-table-body').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === 'edit-ledger') {
+          const r = state.ledger.find(x => String(x.id) === String(id));
+          if (!r) return;
+          document.getElementById('ledger-edit-id').value = r.id;
+          document.getElementById('ledger-date').value = r.date;
+          document.getElementById('ledger-fund').value = r.fund;
+          document.getElementById('ledger-type').value = r.income > 0 ? 'income' : 'expense';
+          document.getElementById('ledger-amount').value = r.income > 0 ? r.income : r.expense;
+          document.getElementById('ledger-desc').value = r.desc;
+          document.getElementById('ledger-voucher').value = r.voucher || '';
+          document.getElementById('ledger-note').value = r.note || '';
+          document.getElementById('ledger-form-title').textContent = `編輯收支紀錄（原日期：${r.date}）`;
+          document.getElementById('ledger-submit-text').textContent = '儲存修改並重算';
+          document.getElementById('btn-ledger-cancel-edit').classList.remove('hidden');
+          updateLedgerPresetsAndPreview();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (btn.dataset.action === 'del-ledger') {
+          const r = state.ledger.find(x => String(x.id) === String(id));
+          if (!r) return;
+          openConfirm('刪除收支紀錄', `確定要刪除「${r.date} ${r.fund} — ${r.desc}」嗎？刪除後將自動重算所有餘額。`, () => {
+            state.ledger = state.ledger.filter(x => String(x.id) !== String(id));
+            saveState();
+            renderAll();
+            showToast('已刪除該筆收支紀錄');
+          });
+        }
+      });
+
+      document.getElementById('voucher-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const voucherNo = document.getElementById('v-no').value.trim();
+        const date = document.getElementById('v-date').value.trim();
+        const fund = document.getElementById('v-fund').value;
+        const status = document.getElementById('v-status').value;
+        const desc = document.getElementById('v-desc').value.trim();
+        const kind = document.getElementById('v-kind').value;
+        const amount = Math.round(Number(document.getElementById('v-amount').value) || 0);
+        const note = document.getElementById('v-note').value.trim();
+        if (!voucherNo || !date || !desc || amount <= 0) {
+          showToast('請完整填寫請款單號、日期、科目與金額');
+          return;
+        }
+        const nextId = state.vouchers.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
+        state.vouchers.push({
+          id: nextId, voucherNo, date, fund, desc,
+          receivable: kind === 'receivable' ? amount : 0,
+          payable: kind === 'payable' ? amount : 0,
+          status, note
+        });
+        saveState();
+        document.getElementById('v-desc').value = '';
+        document.getElementById('v-amount').value = '';
+        document.getElementById('v-note').value = '';
+        renderVouchers();
+        showToast(`已新增請款明細至 ${voucherNo}`);
+      });
+
+      document.getElementById('btn-post-all-pending').addEventListener('click', () => {
+        const pending = state.vouchers.filter(v => v.status === '待入帳');
+        if (!pending.length) {
+          showToast('目前沒有待入帳的請款項目');
+          return;
+        }
+        openConfirm('批次轉入總帳', `確定要將全部 ${pending.length} 筆「待入帳」請款明細一次轉入 116年度收支總帳，並標記為「已入帳」嗎？`, () => {
+          let nextLedgerId = state.ledger.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
+          pending.forEach(v => {
+            state.ledger.push({
+              id: nextLedgerId++,
+              date: v.date,
+              fund: v.fund,
+              desc: v.desc,
+              income: Number(v.receivable) || 0,
+              expense: Number(v.payable) || 0,
+              voucher: v.voucherNo,
+              note: v.note || ''
+            });
+            v.status = '已入帳';
+          });
+          saveState();
+          renderAll();
+          showToast(`已成功將 ${pending.length} 筆待入帳明細轉入總帳`);
+        });
+      });
+
+      ['filter-v-no', 'filter-v-fund', 'filter-v-status'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderVouchers);
+      });
+      document.getElementById('filter-v-search').addEventListener('input', renderVouchers);
+      document.getElementById('btn-v-clear-filter').addEventListener('click', () => {
+        document.getElementById('filter-v-no').value = 'ALL';
+        document.getElementById('filter-v-fund').value = 'ALL';
+        document.getElementById('filter-v-status').value = 'ALL';
+        document.getElementById('filter-v-search').value = '';
+        renderVouchers();
+      });
+
+      document.getElementById('voucher-table-body').addEventListener('change', e => {
+        const sel = e.target.closest('select[data-action="change-v-status"]');
+        if (!sel) return;
+        const v = state.vouchers.find(x => String(x.id) === String(sel.dataset.id));
+        if (v) {
+          v.status = sel.value;
+          saveState();
+          renderVouchers();
+          showToast(`已更新狀態為「${v.status}」`);
+        }
+      });
+
+      document.getElementById('voucher-table-body').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === 'post-voucher') {
+          const v = state.vouchers.find(x => String(x.id) === String(id));
+          if (!v) return;
+          const nextLedgerId = state.ledger.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
+          state.ledger.push({
+            id: nextLedgerId, date: v.date, fund: v.fund, desc: v.desc,
+            income: Number(v.receivable) || 0, expense: Number(v.payable) || 0,
+            voucher: v.voucherNo, note: v.note || ''
+          });
+          v.status = '已入帳';
+          saveState();
+          renderAll();
+          showToast(`已將「${v.desc}」轉入總帳並標記為已入帳`);
+        } else if (btn.dataset.action === 'del-voucher') {
+          const v = state.vouchers.find(x => String(x.id) === String(id));
+          if (!v) return;
+          openConfirm('刪除請款明細', `確定要刪除「${v.voucherNo} — ${v.desc}」嗎？`, () => {
+            state.vouchers = state.vouchers.filter(x => String(x.id) !== String(id));
+            saveState();
+            renderVouchers();
+            showToast('已刪除該筆請款明細');
+          });
+        }
+      });
+
+      document.getElementById('pc-table-body').addEventListener('input', e => {
+        const el = e.target;
+        if (el.dataset.pcIdx === undefined) return;
+        state.pettyCashRows[Number(el.dataset.pcIdx)][el.dataset.pcField] = el.value;
+        updatePettyCashTotals();
+      });
+      document.getElementById('pc-table-body').addEventListener('change', e => {
+        const el = e.target;
+        if (el.dataset.pcIdx === undefined) return;
+        state.pettyCashRows[Number(el.dataset.pcIdx)][el.dataset.pcField] = el.value;
+        updatePettyCashTotals();
+      });
+      document.getElementById('pc-table-body').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action="del-pc-row"]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        if (state.pettyCashRows.length <= 1) {
+          state.pettyCashRows[0] = { desc: '', fund: '教育基金', receivable: '', payable: '' };
+        } else {
+          state.pettyCashRows.splice(idx, 1);
+        }
+        renderPettyCash();
+      });
+
+      document.getElementById('btn-pc-add-row').addEventListener('click', () => {
+        state.pettyCashRows.push({ desc: '', fund: '教育基金', receivable: '', payable: '' });
+        renderPettyCash();
+      });
+      document.getElementById('btn-pc-clear').addEventListener('click', () => {
+        const def = getDefault116Date();
+        document.getElementById('pc-load-batch').value = '';
+        document.getElementById('pc-roc-year').value = def.year;
+        document.getElementById('pc-roc-month').value = def.month;
+        document.getElementById('pc-roc-day').value = def.day;
+        document.getElementById('pc-voucher-no').value = def.no;
+        state.pettyCashRows = [
+          { desc: '', fund: '教育基金', receivable: '', payable: '' },
+          { desc: '', fund: '早餐費', receivable: '', payable: '' },
+          { desc: '', fund: '校務基金', receivable: '', payable: '' }
+        ];
+        renderPettyCash();
+      });
+      document.getElementById('pc-load-batch').addEventListener('change', e => {
+        const no = e.target.value;
+        if (!no) { document.getElementById('btn-pc-clear').click(); return; }
+        const items = state.vouchers.filter(v => v.voucherNo === no);
+        if (!items.length) return;
+        const parts = items[0].date.split('.');
+        if (parts.length === 3) {
+          document.getElementById('pc-roc-year').value = Number(parts[0]) || 116;
+          document.getElementById('pc-roc-month').value = Number(parts[1]) || 1;
+          document.getElementById('pc-roc-day').value = Number(parts[2]) || 1;
+        }
+        document.getElementById('pc-voucher-no').value = no;
+        state.pettyCashRows = items.map(it => ({
+          desc: it.desc, fund: it.fund,
+          receivable: it.receivable || '', payable: it.payable || ''
+        }));
+        renderPettyCash();
+        showToast(`已載入請款單 ${no}（共 ${items.length} 筆）`);
+      });
+
+      document.getElementById('btn-pc-save-vouchers').addEventListener('click', () => {
+        const validRows = state.pettyCashRows.filter(r => r.desc.trim() && ((Number(r.receivable) || 0) > 0 || (Number(r.payable) || 0) > 0));
+        if (!validRows.length) {
+          showToast('請至少填寫一筆有效的科目與金額');
+          return;
+        }
+        const y = document.getElementById('pc-roc-year').value.trim();
+        const m = String(document.getElementById('pc-roc-month').value).padStart(2, '0');
+        const d = String(document.getElementById('pc-roc-day').value).padStart(2, '0');
+        const dateStr = `${y}.${m}.${d}`;
+        const vNo = document.getElementById('pc-voucher-no').value.trim() || `NO.${y}${m}${d}`;
+        let nextId = state.vouchers.reduce((mx, r) => Math.max(mx, Number(r.id) || 0), 0) + 1;
+        validRows.forEach(r => {
+          state.vouchers.push({
+            id: nextId++, voucherNo: vNo, date: dateStr, fund: r.fund || '教育基金',
+            desc: r.desc.trim(), receivable: Math.round(Number(r.receivable) || 0),
+            payable: Math.round(Number(r.payable) || 0), status: '待入帳', note: '由零用金請款單匯入'
+          });
+        });
+        saveState();
+        renderVouchers();
+        showToast(`已將 ${validRows.length} 筆明細存入出納請款彙整（${vNo}）`);
+      });
+      document.getElementById('btn-pc-print').addEventListener('click', () => window.print());
+
+      document.getElementById('btn-export-ledger-csv').addEventListener('click', () => {
+        const { enrichedLedger } = computeAccounting();
+        const header = ['序號', '日期', '基金別', '項目說明', '收入', '支出', '該基金累計餘額', '請款單號', '備註'];
+        const rows = enrichedLedger.map(r => [r.seq, r.date, r.fund, r.desc, r.income || '', r.expense || '', r.runningBalance, r.voucher || '', r.note || '']);
+        const csv = '\uFEFF' + [header, ...rows].map(arr => arr.map(csvEscape).join(',')).join('\r\n');
+        downloadFile('菁桐國小家長會_116年度_收支明細總帳.csv', csv, 'text/csv;charset=utf-8;');
+        showToast('已下載 116年度收支明細總帳 CSV');
+      });
+
+      document.getElementById('btn-export-vouchers-csv').addEventListener('click', () => {
+        const header = ['序號', '請款單號', '請款日期', '建議基金別', '科目說明', '應收金額', '應付金額', '差額', '入帳狀態', '備註'];
+        const rows = state.vouchers.map((v, i) => [
+          i + 1, v.voucherNo, v.date, v.fund, v.desc, v.receivable || '', v.payable || '',
+          (Number(v.receivable) || 0) - (Number(v.payable) || 0), v.status, v.note || ''
+        ]);
+        const csv = '\uFEFF' + [header, ...rows].map(arr => arr.map(csvEscape).join(',')).join('\r\n');
+        downloadFile('菁桐國小家長會_116年度_出納請款彙整.csv', csv, 'text/csv;charset=utf-8;');
+        showToast('已下載 116年度出納請款彙整 CSV');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = JSON.stringify({
+          fiscalYear: '116年度',
+          author: '朱禮群',
+          exportedAt: new Date().toISOString(),
+          funds: state.funds, ledger: state.ledger,
+          vouchers: state.vouchers, categories: state.categories
+        }, null, 2);
+        downloadFile('菁桐國小家長會116年度帳務_備份.json', payload, 'application/json;charset=utf-8;');
+        showToast('已下載 116年度完整 JSON 備份檔');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed.funds) || !Array.isArray(parsed.ledger) || !Array.isArray(parsed.vouchers)) {
+              showToast('備份檔格式不正確，無法匯入');
+              return;
+            }
+            state.funds = parsed.funds;
+            state.ledger = parsed.ledger;
+            state.vouchers = parsed.vouchers;
+            if (Array.isArray(parsed.categories)) state.categories = parsed.categories;
+            saveState();
+            renderAll();
+            showToast('已成功還原 116年度備份資料');
+          } catch (err) {
+            showToast('讀取 JSON 檔案失敗，請確認檔案內容');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        openConfirm('重設 116年度帳冊', '確定要清除所有已輸入的 116年度收支與請款紀錄，還原為初始開帳狀態（保留前期結轉餘額）嗎？', () => {
+          const base = cloneInitialData();
+          state.funds = base.funds;
+          state.ledger = base.ledger;
+          state.vouchers = base.vouchers;
+          state.categories = base.categories;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          resetLedgerForm();
+          renderAll();
+          showToast('已還原為 116年度初始開帳狀態');
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      const def = getDefault116Date();
+      document.getElementById('ledger-date').value = def.str;
+      document.getElementById('v-date').value = def.str;
+      document.getElementById('v-no').value = def.no;
+      document.getElementById('pc-roc-year').value = def.year;
+      document.getElementById('pc-roc-month').value = def.month;
+      document.getElementById('pc-roc-day').value = def.day;
+      document.getElementById('pc-voucher-no').value = def.no;
+
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
