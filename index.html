@@ -1214,7 +1214,10 @@
         { name: '家長會費', opening: 49043, attachment: '附件四', note: '家長會費、利息收入及畢業生禮物' },
         { name: '歡樂基金', opening: 6260, attachment: '附件五', note: '家長自行募款及康樂活動' }
       ],
-      ledger: [],
+      ledger: [
+        { id: 1, date: '115.12.24', fund: '歡樂基金', desc: '聖誕晚會收款', income: 11400, expense: 0, voucher: '', note: '聖誕晚會簽到收款 20 人' },
+        { id: 2, date: '115.12.31', fund: '校務基金', desc: '印鑑更換', income: 0, expense: 100, voucher: '', note: '' }
+      ],
       vouchers: [],
       categories: [
         { book: '現金帳', fund: '家長會費', incomeSource: '每學期家長繳交之會費、利息收入', expensePurpose: '畢業生禮物、會務行政（職章、印鑑更換等）' },
@@ -1225,7 +1228,7 @@
       ]
     };
 
-    const STORAGE_KEY = 'jingtong_pta_116_accounting_v1';
+    const STORAGE_KEY = 'jingtong_pta_116_accounting_v2'; // 2026-12-31 自 Space 版同步資料，換版號讓各瀏覽器載入同步後帳冊
 
     const FUND_STYLE = {
       '早餐費': { cls: 'badge-breakfast', hex: '#d97706' },
