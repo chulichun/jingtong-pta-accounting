@@ -7,32 +7,32 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
-      --bg: #f8fafc;
+      --bg: #FAFAF9;
       --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --text-sub: #475569;
-      --teal: #0f766e;
-      --teal-dark: #115e59;
-      --teal-soft: #f0fdfa;
-      --teal-border: #99f6e4;
-      --indigo: #4f46e5;
-      --indigo-dark: #4338ca;
-      --indigo-soft: #eef2ff;
-      --indigo-border: #c7d2fe;
-      --emerald: #047857;
-      --emerald-soft: #ecfdf5;
-      --rose: #be123c;
-      --rose-soft: #fff1f2;
-      --amber: #b45309;
-      --amber-soft: #fffbeb;
-      --amber-border: #fde68a;
+      --surface-alt: #F5F5F4;
+      --border: #E7E5E4;
+      --border-strong: #D6D3D1;
+      --text: #292524;
+      --text-muted: #78716C;
+      --text-sub: #57534E;
+      --teal: #5F7161;
+      --teal-dark: #4A5A4C;
+      --teal-soft: #F0F2EF;
+      --teal-border: #C9D2C7;
+      --indigo: #6B7C8D;
+      --indigo-dark: #57687A;
+      --indigo-soft: #EFF2F4;
+      --indigo-border: #C4CFDA;
+      --emerald: #5F7161;
+      --emerald-soft: #F0F2EF;
+      --rose: #A85D4F;
+      --rose-soft: #f7efeC;
+      --amber: #8A7A5B;
+      --amber-soft: #F5F1E8;
+      --amber-border: #DDD2B8;
       --radius: 12px;
       --radius-sm: 8px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow: none;
     }
     html, body {
       margin: 0;
@@ -197,7 +197,7 @@
       box-shadow: var(--shadow);
     }
     .kpi-card-highlight {
-      background: linear-gradient(135deg, #0f766e, #115e59);
+      background: var(--teal);
       border-color: #0f766e;
       color: #ffffff;
     }
@@ -397,7 +397,7 @@
       z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      background: #fff; border-radius: 14px; box-shadow: 0 20px 30px rgba(15, 23, 42, 0.2);
+      background: #fff; border-radius: 14px; box-shadow: none; border: 1px solid var(--border);
       width: 100%; max-width: 440px; overflow: hidden;
     }
     .modal-head {
@@ -415,7 +415,7 @@
       display: flex; align-items: center; gap: 8px;
       padding: 11px 16px; border-radius: 10px;
       background: #0f172a; color: #fff; font-size: 13.5px; font-weight: 500;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      box-shadow: none; border: 1px solid var(--border);
     }
 
     @media print {
@@ -429,11 +429,13 @@
       th, td { padding: 5px 7px !important; }
       footer.app-footer { border-top: 1px solid #cbd5e1; margin-top: 16px; }
     }
+      body { padding-bottom: env(safe-area-inset-bottom); }
+    .btn, .nav-btn { min-height: 44px; }
   </style>
 </head>
 <body>
 <div id="pw-gate" style="position:fixed;inset:0;background:#0f766e;display:flex;align-items:center;justify-content:center;z-index:9999;font-family:system-ui,'Microsoft JhengHei',sans-serif">
-  <form id="pw-form" style="background:#fff;border-radius:16px;padding:32px 28px;width:min(340px,90vw);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+  <form id="pw-form" style="background:#fff;border-radius:16px;padding:32px 28px;width:min(340px,90vw);text-align:center;box-shadow:none;border:1px solid #E7E5E4">
     <div style="font-size:19px;font-weight:700;color:#0f172a;margin-bottom:6px">菁桐國小家長會</div>
     <div style="font-size:13px;color:#64748b;margin-bottom:20px">116年度帳務管理系統</div>
     <input id="pw-input" type="password" placeholder="請輸入密碼" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;text-align:center;margin-bottom:12px">
@@ -667,7 +669,7 @@
               </div>
               <div>
                 <label for="ledger-amount" class="field-label">金額（新台幣元）*</label>
-                <input id="ledger-amount" type="number" min="1" step="1" required placeholder="請輸入正整數金額" class="tabular-nums" />
+                <input id="ledger-amount" type="number" inputmode="numeric" min="1" step="1" required placeholder="請輸入正整數金額" class="tabular-nums" />
               </div>
             </div>
 
@@ -923,7 +925,7 @@
               </div>
               <div>
                 <label for="v-amount" class="field-label">金額（元）*</label>
-                <input id="v-amount" type="number" min="1" step="1" required placeholder="請輸入正整數" class="tabular-nums" />
+                <input id="v-amount" type="number" inputmode="numeric" min="1" step="1" required placeholder="請輸入正整數" class="tabular-nums" />
               </div>
             </div>
             <div class="form-footer">
@@ -2314,13 +2316,15 @@
               showToast('備份檔格式不正確，無法匯入');
               return;
             }
-            state.funds = parsed.funds;
-            state.ledger = parsed.ledger;
-            state.vouchers = parsed.vouchers;
-            if (Array.isArray(parsed.categories)) state.categories = parsed.categories;
-            saveState();
-            renderAll();
-            showToast('已成功還原 116年度備份資料');
+            openConfirm('還原備份', '備份檔含總帳 ' + parsed.ledger.length + ' 筆、請款 ' + parsed.vouchers.length + ' 筆，將覆蓋目前總帳 ' + state.ledger.length + ' 筆、請款 ' + state.vouchers.length + ' 筆。確定還原嗎？', () => {
+              state.funds = parsed.funds;
+              state.ledger = parsed.ledger;
+              state.vouchers = parsed.vouchers;
+              if (Array.isArray(parsed.categories)) state.categories = parsed.categories;
+              saveState();
+              renderAll();
+              showToast('已成功還原 116年度備份資料');
+            });
           } catch (err) {
             showToast('讀取 JSON 檔案失敗，請確認檔案內容');
           }
